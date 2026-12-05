@@ -1,58 +1,96 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <!--
-    If you are serving your web app in a path other than the root, change the
-    href value below to reflect the base path you are serving from.
-
-    The path provided below has to start and end with a slash "/" in order for
-    it to work correctly.
-
-    For more details:
-    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
-
-    This is a placeholder for base href that will be replaced by the value of
-    the `--base-href` argument provided to `flutter build`.
-  -->
   <base href="/fruit_focus/">
 
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="100% offline Pomodoro timer for Linux Desktop featuring a transparent floating widget, 12 custom-painted sliced fruits, hover-to-reveal clock, and local stats.">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <!--
-    Uncomment the tag below to lay the app out underneath the parts of the
-    screen that the device obstructs, such as a display cutout, the rounded
-    corners of the screen, or a home indicator.
+  <!-- Primary SEO -->
+  <title>Fruit Focus — Transparent Floating Pomodoro Timer for Linux Desktop</title>
+  <meta name="description" content="Fruit Focus is a lightweight, transparent, always-on-top floating Pomodoro timer widget for Linux Desktop built with Flutter. 100% offline, open-source (MIT), available as .deb and AppImage.">
+  <meta name="keywords" content="pomodoro, pomodoro timer, linux, linux desktop, floating widget, transparent timer, flutter desktop, ubuntu, linux mint, productivity, open source">
+  <link rel="canonical" href="https://franbs2.github.io/fruit_focus/">
 
-    Without it, the browser keeps the app clear of them, and `SafeArea` and
-    `MediaQuery.paddingOf` report no padding. With it, the app covers the whole
-    screen, and it is up to the app to keep its own content out of the way,
-    which is what `SafeArea` is for.
-  -->
-  <!-- <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"> -->
+  <!-- Open Graph / Facebook -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://franbs2.github.io/fruit_focus/">
+  <meta property="og:title" content="Fruit Focus — Transparent Floating Pomodoro Timer for Linux">
+  <meta property="og:description" content="Lightweight, 100% offline Pomodoro timer for Linux Desktop with a transparent floating fruit widget, hover-to-reveal clock, break cycles, and local stats.">
+  <meta property="og:image" content="https://franbs2.github.io/fruit_focus/icons/Icon-512.png">
 
-  <!-- iOS meta tags & icons -->
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Fruit Focus — Transparent Floating Pomodoro Timer for Linux">
+  <meta name="twitter:description" content="Lightweight, 100% offline Pomodoro timer for Linux Desktop with a transparent floating fruit widget and hover-to-reveal clock.">
+  <meta name="twitter:image" content="https://franbs2.github.io/fruit_focus/icons/Icon-512.png">
+
+  <!-- iOS / PWA -->
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="Fruit Focus">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
-
-  <!-- Favicon -->
-  <link rel="icon" type="image/png" href="favicon.png"/>
-
-  <title>Fruit Focus — Timer Pomodoro Transparente para Linux</title>
+  <link rel="icon" type="image/png" href="favicon.png">
   <link rel="manifest" href="manifest.json">
+
+  <!-- Structured Data (JSON-LD) for Search Engines & AI Assistants -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Fruit Focus",
+    "operatingSystem": "Linux",
+    "applicationCategory": "ProductivityApplication",
+    "description": "Fruit Focus is a lightweight, 100% offline Pomodoro timer for Linux Desktop featuring a transparent always-on-top floating fruit widget, hover-only clock, break cycles, and local statistics.",
+    "url": "https://franbs2.github.io/fruit_focus/",
+    "downloadUrl": "https://github.com/franbs2/fruit_focus/releases/latest",
+    "softwareVersion": "1.0.0",
+    "license": "https://opensource.org/licenses/MIT",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    }
+  }
+  </script>
 </head>
 <body>
-  <!--
-    You can customize the "flutter_bootstrap.js" script.
-    This is useful to provide a custom configuration to the Flutter loader
-    or to give the user feedback during the initialization process.
+  <noscript>
+    <main style="max-width: 820px; margin: 40px auto; font-family: system-ui, sans-serif; line-height: 1.6; padding: 0 20px;">
+      <h1>Fruit Focus — Transparent Floating Pomodoro Timer for Linux Desktop</h1>
+      <p>
+        <strong>English:</strong> Fruit Focus is a lightweight, 100% offline Pomodoro timer for Linux Desktop built with Flutter.
+        It floats discreetly over your windows with true GTK/X11 transparency, hides the clock until you hover, and stores all stats locally.
+      </p>
+      <p>
+        <strong>Português:</strong> O Fruit Focus é um timer Pomodoro leve e 100% offline para Linux Desktop feito em Flutter.
+        Ele flutua sobre suas janelas com transparência real, exibe o relógio apenas ao passar o mouse e salva todas as estatísticas localmente.
+      </p>
 
-    For more details:
-    * https://docs.flutter.dev/platform-integration/web/initialization
-  -->
+      <h2>Key Features / Diferenciais</h2>
+      <ul>
+        <li>100% Transparent Floating Window (always-on-top, draggable, S/M/L sizes)</li>
+        <li>Smart Hover-to-Reveal Clock (zero visual clutter during focus)</li>
+        <li>12 Custom-Painted Sliced Fruits with editable task categories</li>
+        <li>Complete Focus, Short Break, and Long Break cycles with final 10s pulse</li>
+        <li>100% Offline &amp; Private (local SharedPreferences, no cloud or account)</li>
+        <li>Light &amp; Dark themes, PT/EN UI, native Linux <code>notify-send</code> alerts</li>
+      </ul>
+
+      <h2>Install on Linux / Instalação no Linux</h2>
+      <p><strong>AppImage (Universal):</strong></p>
+      <pre>curl -L -o FruitFocus-x86_64.AppImage https://github.com/franbs2/fruit_focus/releases/latest/download/FruitFocus-x86_64.AppImage &amp;&amp; chmod +x FruitFocus-x86_64.AppImage &amp;&amp; ./FruitFocus-x86_64.AppImage</pre>
+      <p><strong>Debian / Ubuntu / Linux Mint (.deb):</strong></p>
+      <pre>curl -L -o fruit-focus-amd64.deb https://github.com/franbs2/fruit_focus/releases/latest/download/fruit-focus-amd64.deb &amp;&amp; sudo apt install -y ./fruit-focus-amd64.deb</pre>
+
+      <p>
+        <a href="https://github.com/franbs2/fruit_focus">GitHub Repository</a> ·
+        <a href="https://github.com/franbs2/fruit_focus/releases/latest">Latest Releases</a> ·
+        <a href="https://github.com/franbs2/fruit_focus/issues/new">Report a Bug / Suggest a Feature</a>
+      </p>
+    </main>
+  </noscript>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

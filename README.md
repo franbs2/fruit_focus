@@ -1,100 +1,83 @@
 # 🍅 Fruit Focus
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg?style=flat-square)](LICENSE)
+[![Platform: Linux](https://img.shields.io/badge/Platform-Linux-FCC624?style=flat-square&logo=linux&logoColor=black)](https://github.com/franbs2/fruit_focus/releases/latest)
+[![Built with Flutter](https://img.shields.io/badge/Built_with-Flutter-02569B?style=flat-square&logo=flutter&logoColor=white)](https://flutter.dev)
+[![Latest Release](https://img.shields.io/github/v/release/franbs2/fruit_focus?style=flat-square&color=E53935)](https://github.com/franbs2/fruit_focus/releases/latest)
+[![Website](https://img.shields.io/badge/Website-Live_Demo-D93829?style=flat-square)](https://franbs2.github.io/fruit_focus/)
+
 🇺🇸 **English** | [🇧🇷 Português](README.pt-BR.md)
 
-🌐 **Official Website:** https://franbs2.github.io/fruit_focus/ · 🐛 [Report Bug / Request Feature](https://github.com/franbs2/fruit_focus/issues/new) · ☕ [Support the Project](#-support-the-project)
+🌐 **Official Website & Interactive Preview:** https://franbs2.github.io/fruit_focus/
 
-A minimalist, 100% offline **Pomodoro** timer for **Linux Desktop**, featuring a transparent floating widget (*always on top*) and custom-painted sliced fruits built with Flutter (`CustomPainter`).
+> **Fruit Focus** is a lightweight, 100% offline **Pomodoro timer** for **Linux Desktop** built with Flutter. It floats discreetly over any window with true GTK/X11 transparency, hides the clock until you hover, and stores all your focus history locally.
 
----
-
-## ✨ Features
-
-- **12 Custom-Painted Sliced Fruits:**
-  Tomato, Orange, Strawberry, Kiwi, Lime, Watermelon, Dragon Fruit, Starfruit, Passion Fruit, Pineapple, Fig, and Cucumber — each with a matching progress ring and editable category tag.
-- **Transparent Floating Widget Mode:**
-  - True Linux compositor transparency (GDK RGBA visual).
-  - Frameless, compact, *always on top*, and freely draggable anywhere on your monitor.
-  - **S / M / L sizes** (`130px`, `190px`, `250px`).
-  - **Smart Hover Clock:** while focusing, only the spinning fruit is shown; hovering reveals the `MM:SS` timer and pause/skip/cancel controls.
-  - **Final 10-second pulse** on the outer progress ring.
-- **Complete Focus & Break Cycles:**
-  - Independent settings for **Focus Duration**, **Short Break**, **Long Break**, **Cycles to Long Break**, and **Auto-start breaks**.
-- **Local Stats & History Tab:**
-  - 100% local persistence via `SharedPreferences` (no account, no cloud, no backend).
-  - Summary cards (*Pomodoros*, *Total Time*, *Focus Today*), proportional category bar, and completed tasks history.
-- **Bilingual UI (EN / PT):**
-  - Switch between English and Portuguese directly in the app's top bar.
-- **Native Linux Notifications & Sound:**
-  - Desktop notifications via `notify-send` and a soft completion chime with a mute toggle.
+<!-- Replace with your screenshot or GIF once captured -->
+<!-- ![Fruit Focus Linux Desktop Preview](docs/preview.gif) -->
 
 ---
 
-## 📦 Terminal Installation (Linux)
+## ✨ Why Fruit Focus?
 
-Download your preferred package from the repository's **Releases** tab and install:
-
-### 1. Debian / Ubuntu / Linux Mint (`.deb`)
-```bash
-sudo apt install ./fruit-focus-amd64.deb
-# Launch from your app menu or terminal:
-fruit-focus
-```
-To uninstall:
-```bash
-sudo apt remove fruit-focus
-```
-
-### 2. AppImage (Universal Linux)
-```bash
-chmod +x FruitFocus-x86_64.AppImage
-./FruitFocus-x86_64.AppImage
-```
-
-### 3. Compressed Archive (`.tar.gz`)
-```bash
-tar -xzf fruit-focus-linux-x86_64.tar.gz
-cd fruit-focus-*
-./fruit_focus
-```
-
-### Optional runtime dependencies for notifications & sound
-```bash
-sudo apt install libnotify-bin pulseaudio-utils
-```
+- **100% Transparent Floating Window:** Uses native Linux GDK RGBA visual transparency — zero black borders or heavy window frames. Drag it anywhere on your screen in **S / M / L** sizes (`130px`, `190px`, `250px`).
+- **Hover-Only Clock (Zero Visual Clutter):** While focusing, only the gently spinning sliced fruit and its outer progress ring are visible. Hover over the fruit (`MouseRegion`) to smoothly reveal the `MM:SS` countdown and pause/skip/cancel controls.
+- **12 Custom-Painted Sliced Fruits with Editable Labels:** Choose between **Tomato, Orange, Strawberry, Kiwi, Lime, Watermelon, Dragon Fruit, Starfruit, Passion Fruit, Pineapple, Fig, and Cucumber** — each with a matching progress ring and customizable task category (*Study*, *Work*, *Projects*, *Reading*, etc.).
+- **Complete Focus & Break Cycles:** Independent timers for **Focus**, **Short Break**, and **Long Break**, cycle indicator dots, auto-start breaks, and a subtle visual pulse during the final 10 seconds.
+- **Light & Dark Themes + Bilingual UI (EN / PT):** Switch seamlessly between Light and Dark palettes and English or Portuguese directly inside the app.
+- **100% Local & Private:** No account, no cloud, no telemetry. Summary cards, category distribution bar, and completed task history are persisted locally via `SharedPreferences`.
+- **Native Linux Notifications & Soft Chime:** Desktop alerts via `notify-send` and a gentle completion sound with a quick mute toggle.
 
 ---
 
-## 🚀 Running from Source
+## ⚡ Quick Install on Linux
 
-### Prerequisites
-- Flutter SDK with **Linux Desktop** support
-- GTK/Linux build dependencies (`clang`, `cmake`, `ninja-build`, `pkg-config`, `libgtk-3-dev`)
+### AppImage (Universal — works on any Linux distro)
+```bash
+curl -L -o FruitFocus-x86_64.AppImage https://github.com/franbs2/fruit_focus/releases/latest/download/FruitFocus-x86_64.AppImage && chmod +x FruitFocus-x86_64.AppImage && ./FruitFocus-x86_64.AppImage
+```
 
-### Run locally
+### Debian / Ubuntu / Linux Mint (`.deb`)
+```bash
+curl -L -o fruit-focus-amd64.deb https://github.com/franbs2/fruit_focus/releases/latest/download/fruit-focus-amd64.deb && sudo apt install -y ./fruit-focus-amd64.deb
+```
+
+### Compressed Archive (`.tar.gz`)
+```bash
+curl -L -o fruit-focus-linux-x86_64.tar.gz https://github.com/franbs2/fruit_focus/releases/latest/download/fruit-focus-linux-x86_64.tar.gz && tar -xzf fruit-focus-linux-x86_64.tar.gz && ./fruit-focus-*/fruit_focus
+```
+
+> **Optional runtime packages** for native desktop notifications & audio chime: `sudo apt install libnotify-bin pulseaudio-utils`
+
+<details>
+<summary>🛠️ Building from Source & Running Tests</summary>
+
 ```bash
 flutter pub get
 flutter run -d linux
-```
-
-### Tests & static analysis
-```bash
 flutter analyze
 flutter test
 ```
 
-### Build Linux release packages (`.AppImage`, `.deb`, `.tar.gz`)
+To package `.AppImage`, `.deb`, and `.tar.gz` locally into `dist/`:
 ```bash
 chmod +x scripts/build_releases.sh
 ./scripts/build_releases.sh
 ```
-Artifacts will be generated in `dist/`.
+
+</details>
+
+---
+
+## 🐛 Feedback & Issues
+
+Found a bug on your Linux compositor or have an idea for a new fruit or feature?  
+👉 **[Open an Issue on GitHub](https://github.com/franbs2/fruit_focus/issues/new)**
 
 ---
 
 ## ☕ Support the Project
 
-**Fruit Focus** is free and open source (MIT). If it helps your daily focus and you'd like to support development, consider buying a coffee:
+**Fruit Focus** is free and open source under the **MIT License**. If it helps your daily focus, consider buying a coffee:
 
 [![Pix](https://img.shields.io/badge/Pix-Support_via_Pix-32BCAD?style=for-the-badge&logo=pix&logoColor=white)](#-pix-key)
 [![Ko-fi](https://img.shields.io/badge/Ko--fi-Buy_a_Coffee-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/franbs)
@@ -105,4 +88,15 @@ Artifacts will be generated in `dist/`.
 franciellensousaaraujo@gmail.com
 ```
 
-Every contribution, GitHub star, or suggestion means a lot! 💚
+---
+
+<details>
+<summary>🇧🇷 Resumo em Português (ou leia o <a href="README.pt-BR.md">README.pt-BR.md completo</a>)</summary>
+
+O **Fruit Focus** é um timer Pomodoro leve e 100% offline para **Linux Desktop**, com widget flutuante transparente (*always on top*), 12 frutas cortadas desenhadas em `CustomPainter`, relógio revelado apenas no hover, ciclos de pausa curta/longa, temas Claro e Escuro, suporte a PT/EN e estatísticas locais.
+
+- **Página Oficial:** https://franbs2.github.io/fruit_focus/
+- **Instalar AppImage:** `curl -L -o FruitFocus-x86_64.AppImage https://github.com/franbs2/fruit_focus/releases/latest/download/FruitFocus-x86_64.AppImage && chmod +x FruitFocus-x86_64.AppImage && ./FruitFocus-x86_64.AppImage`
+- **Instalar `.deb`:** `curl -L -o fruit-focus-amd64.deb https://github.com/franbs2/fruit_focus/releases/latest/download/fruit-focus-amd64.deb && sudo apt install -y ./fruit-focus-amd64.deb`
+
+</details>
