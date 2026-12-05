@@ -1,10 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../l10n/app_strings.dart';
 import '../models/fruit_type.dart';
 import '../models/session_type.dart';
 import '../models/widget_size.dart';
 import '../providers/pomodoro_provider.dart';
+import '../theme/app_theme.dart';
 import 'sliced_fruit_painter.dart';
 
 /// State B: Compact, 100% transparent, always-on-top floating widget.
@@ -101,6 +103,11 @@ class _FloatingWidgetScreenState extends State<FloatingWidgetScreen>
   Widget build(BuildContext context) {
     final provider = context.read<PomodoroProvider>();
 
+    final isDarkMode = context.select<PomodoroProvider, bool>(
+      (p) => p.isDarkMode,
+    );
+    final t = AppThemeColors.of(isDarkMode);
+
     return Selector<
         PomodoroProvider,
         ({
@@ -192,17 +199,17 @@ class _FloatingWidgetScreenState extends State<FloatingWidgetScreen>
                                         : 6,
                               ),
                               decoration: BoxDecoration(
-                                color: const Color(0xBD121318),
+                                color: t.hoverBadgeBg,
                                 borderRadius: BorderRadius.circular(16),
                                 border: Border.all(
-                                  color: const Color(0x38FFFFFF),
+                                  color: t.border,
                                   width: 1,
                                 ),
                               ),
                               child: Text(
                                 _formatTime(tickData.secondsRemaining),
                                 style: TextStyle(
-                                  color: Colors.white,
+                                  color: t.hoverBadgeText,
                                   fontSize: tickData.widgetSize.timerFontSize,
                                   fontWeight: FontWeight.w800,
                                   letterSpacing: 1.0,
@@ -248,6 +255,8 @@ class _FloatingPill extends StatelessWidget {
           int completedCycles,
           int cyclesBeforeLongBreak,
           bool isPaused,
+          AppLocale locale,
+          bool isDarkMode,
         })>(
       selector: (_, p) => (
         sessionType: p.sessionType,
@@ -257,8 +266,12 @@ class _FloatingPill extends StatelessWidget {
         completedCycles: p.completedCyclesInSession,
         cyclesBeforeLongBreak: p.cyclesBeforeLongBreak,
         isPaused: p.isPaused,
+        locale: p.locale,
+        isDarkMode: p.isDarkMode,
       ),
       builder: (_, data, _) {
+        final s = AppStrings(data.locale);
+        final t = AppThemeColors.of(data.isDarkMode);
         final isBreak = data.sessionType.isBreak;
         final dotColor = switch (data.sessionType) {
           SessionType.focus => data.fruit.accentColor,
@@ -267,10 +280,11 @@ class _FloatingPill extends StatelessWidget {
         };
 
         final label = switch (data.sessionType) {
-          SessionType.focus =>
-            data.taskName.trim().isEmpty ? 'Foco' : data.taskName.trim(),
-          SessionType.shortBreak => 'Pausa Curta ☕',
-          SessionType.longBreak => 'Pausa Longa 🌿',
+          SessionType.focus => data.taskName.trim().isEmpty
+              ? s.defaultFocusLabel
+              : data.taskName.trim(),
+          SessionType.shortBreak => s.shortBreakPill,
+          SessionType.longBreak => s.longBreakPill,
         };
 
         final filledDots = (data.sessionType == SessionType.longBreak &&
@@ -290,12 +304,10 @@ class _FloatingPill extends StatelessWidget {
             5,
           ),
           decoration: BoxDecoration(
-            color: const Color(0xD914151B),
+            color: t.pillBg,
             borderRadius: BorderRadius.circular(999),
             border: Border.all(
-              color: isBreak
-                  ? dotColor.withValues(alpha: 0.45)
-                  : const Color(0x38FFFFFF),
+              color: isBreak ? dotColor.withValues(alpha: 0.45) : t.border,
               width: 1,
             ),
           ),
@@ -310,8 +322,8 @@ class _FloatingPill extends StatelessWidget {
                     label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Color(0xFFF3F4F8),
+                    style: TextStyle(
+                      color: t.pillText,
                       fontSize: 11.5,
                       fontWeight: FontWeight.w600,
                     ),
@@ -323,6 +335,7 @@ class _FloatingPill extends StatelessWidget {
                 total: data.cyclesBeforeLongBreak,
                 filled: filledDots,
                 activeColor: dotColor,
+                inactiveColor: t.textSecondary.withValues(alpha: 0.35),
               ),
               AnimatedSize(
                 duration: const Duration(milliseconds: 200),
@@ -339,21 +352,26 @@ class _FloatingPill extends StatelessWidget {
                               icon: data.isPaused
                                   ? Icons.play_arrow_rounded
                                   : Icons.pause_rounded,
-                              tooltip: data.isPaused ? 'Retomar' : 'Pausar',
+                              tooltip: data.isPaused
+                                  ? s.resumeTooltip
+                                  : s.pauseTooltip,
+                              theme: t,
                               onTap: provider.togglePause,
                             ),
                             if (isBreak) ...[
                               const SizedBox(width: 4),
                               _MicroActionButton(
                                 icon: Icons.skip_next_rounded,
-                                tooltip: 'Pular pausa',
+                                tooltip: s.skipBreakTooltip,
+                                theme: t,
                                 onTap: provider.skipBreak,
                               ),
                             ],
                             const SizedBox(width: 4),
                             _MicroActionButton(
                               icon: Icons.close_rounded,
-                              tooltip: 'Cancelar',
+                              tooltip: s.cancelTooltip,
+                              theme: t,
                               onTap: provider.cancelFocus,
                             ),
                           ],
@@ -374,11 +392,13 @@ class _CycleDots extends StatelessWidget {
     required this.total,
     required this.filled,
     required this.activeColor,
+    required this.inactiveColor,
   });
 
   final int total;
   final int filled;
   final Color activeColor;
+  final Color inactiveColor;
 
   @override
   Widget build(BuildContext context) {
@@ -392,7 +412,7 @@ class _CycleDots extends StatelessWidget {
           margin: EdgeInsets.only(right: index == total - 1 ? 0 : 3),
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: isFilled ? activeColor : const Color(0x44FFFFFF),
+            color: isFilled ? activeColor : inactiveColor,
           ),
         );
       }),
@@ -404,11 +424,13 @@ class _MicroActionButton extends StatelessWidget {
   const _MicroActionButton({
     required this.icon,
     required this.tooltip,
+    required this.theme,
     required this.onTap,
   });
 
   final IconData icon;
   final String tooltip;
+  final AppThemeColors theme;
   final VoidCallback onTap;
 
   @override
@@ -416,7 +438,9 @@ class _MicroActionButton extends StatelessWidget {
     return Tooltip(
       message: tooltip,
       child: Material(
-        color: const Color(0x26FFFFFF),
+        color: theme.isDark
+            ? const Color(0x26FFFFFF)
+            : const Color(0x1A1F2421),
         shape: const CircleBorder(),
         child: InkWell(
           onTap: onTap,
@@ -427,7 +451,7 @@ class _MicroActionButton extends StatelessWidget {
             child: Icon(
               icon,
               size: 14,
-              color: Colors.white,
+              color: theme.pillText,
             ),
           ),
         ),

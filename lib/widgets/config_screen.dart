@@ -1,13 +1,16 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../l10n/app_strings.dart';
 import '../models/fruit_type.dart';
 import '../models/widget_size.dart';
 import '../providers/pomodoro_provider.dart';
+import '../theme/app_theme.dart';
 import 'sliced_fruit_painter.dart';
 import 'stats_tab.dart';
 
-/// State A: Frameless normal window (420x705) with Timer and Estatísticas tabs.
+/// State A: Frameless normal window (420x745) with Timer and Stats tabs,
+/// Light/Dark theme support, and PT/EN language switcher.
 class ConfigScreen extends StatefulWidget {
   const ConfigScreen({super.key});
 
@@ -55,44 +58,47 @@ class _ConfigScreenState extends State<ConfigScreen> {
     BuildContext context,
     FruitType fruit,
     String currentCategory,
+    AppLocale locale,
+    AppStrings s,
+    AppThemeColors t,
   ) async {
     final controller = TextEditingController(text: currentCategory);
     final result = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF1D1F28),
+        backgroundColor: t.cardBg,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
         title: Text(
-          'Categoria para ${fruit.label}',
-          style: const TextStyle(color: Colors.white, fontSize: 15.5),
+          s.categoryDialogTitle(fruit.labelFor(locale)),
+          style: TextStyle(color: t.textPrimary, fontSize: 15.5),
         ),
         content: TextField(
           controller: controller,
           autofocus: true,
-          style: const TextStyle(color: Colors.white, fontSize: 14),
+          style: TextStyle(color: t.textPrimary, fontSize: 14),
           decoration: InputDecoration(
-            hintText: fruit.defaultCategory,
-            hintStyle: const TextStyle(color: Color(0xFF7B8094)),
+            hintText: fruit.defaultCategoryFor(locale),
+            hintStyle: TextStyle(color: t.textSecondary),
             filled: true,
-            fillColor: const Color(0xFF14151B),
+            fillColor: t.inputBg,
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(color: Color(0xFF2C303E)),
+              borderSide: BorderSide(color: t.border),
             ),
           ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text(
-              'Cancelar',
-              style: TextStyle(color: Color(0xFF8C91A6)),
+            child: Text(
+              s.cancel,
+              style: TextStyle(color: t.textSecondary),
             ),
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(controller.text),
             child: Text(
-              'Salvar',
+              s.save,
               style: TextStyle(
                 color: fruit.accentColor,
                 fontWeight: FontWeight.w700,
@@ -114,20 +120,23 @@ class _ConfigScreenState extends State<ConfigScreen> {
     final accent = context.select<PomodoroProvider, Color>(
       (p) => p.selectedFruit.accentColor,
     );
+    final locale = context.select<PomodoroProvider, AppLocale>((p) => p.locale);
+    final isDarkMode = context.select<PomodoroProvider, bool>(
+      (p) => p.isDarkMode,
+    );
+    final s = AppStrings(locale);
+    final t = AppThemeColors.of(isDarkMode);
 
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFF14151B),
+        color: t.windowBg,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(
-          color: const Color(0xFF2B2E3B),
-          width: 1,
-        ),
-        boxShadow: const [
+        border: Border.all(color: t.border, width: 1),
+        boxShadow: [
           BoxShadow(
-            color: Color(0x66000000),
+            color: Colors.black.withValues(alpha: isDarkMode ? 0.40 : 0.12),
             blurRadius: 24,
-            offset: Offset(0, 10),
+            offset: const Offset(0, 10),
           ),
         ],
       ),
@@ -141,12 +150,15 @@ class _ConfigScreenState extends State<ConfigScreen> {
               child: _PillTabSelector(
                 selectedIndex: _selectedTabIndex,
                 accentColor: accent,
+                theme: t,
+                timerLabel: s.tabTimer,
+                statsLabel: s.tabStats,
                 onSelect: (index) => setState(() => _selectedTabIndex = index),
               ),
             ),
             Expanded(
               child: _selectedTabIndex == 0
-                  ? _buildTimerTab(context, accent)
+                  ? _buildTimerTab(context, accent, locale, s, t)
                   : const StatsTab(),
             ),
           ],
@@ -155,7 +167,13 @@ class _ConfigScreenState extends State<ConfigScreen> {
     );
   }
 
-  Widget _buildTimerTab(BuildContext context, Color accent) {
+  Widget _buildTimerTab(
+    BuildContext context,
+    Color accent,
+    AppLocale locale,
+    AppStrings s,
+    AppThemeColors t,
+  ) {
     final provider = context.read<PomodoroProvider>();
 
     return Padding(
@@ -166,60 +184,236 @@ class _ConfigScreenState extends State<ConfigScreen> {
             child: SingleChildScrollView(
               child: Column(
                 children: [
-          Selector<PomodoroProvider, ({FruitType fruit, String category})>(
-            selector: (_, p) => (
-              fruit: p.selectedFruit,
-              category: p.categoryFor(p.selectedFruit),
-            ),
-            builder: (context, data, _) {
-              return Column(
-                children: [
+                  Selector<PomodoroProvider,
+                      ({FruitType fruit, String category})>(
+                    selector: (_, p) => (
+                      fruit: p.selectedFruit,
+                      category: p.categoryFor(p.selectedFruit),
+                    ),
+                    builder: (context, data, _) {
+                      return Column(
+                        children: [
+                          Row(
+                            children: [
+                              Text(
+                                s.chooseFruit,
+                                style: TextStyle(
+                                  color: t.textSecondary,
+                                  fontSize: 10.5,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: 1.1,
+                                ),
+                              ),
+                              const Spacer(),
+                              GestureDetector(
+                                onTap: () => _showCategoryEditor(
+                                  context,
+                                  data.fruit,
+                                  data.category,
+                                  locale,
+                                  s,
+                                  t,
+                                ),
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 3,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: accent.withValues(alpha: 0.14),
+                                    borderRadius: BorderRadius.circular(999),
+                                    border: Border.all(
+                                      color: accent.withValues(alpha: 0.35),
+                                    ),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text(
+                                        data.category,
+                                        style: TextStyle(
+                                          color: t.textPrimary,
+                                          fontSize: 10.5,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 4),
+                                      Icon(
+                                        Icons.edit_outlined,
+                                        size: 11,
+                                        color: accent,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          Wrap(
+                            spacing: 6,
+                            runSpacing: 6,
+                            children: FruitType.values.map((fruit) {
+                              return _FruitThumbnail(
+                                fruit: fruit,
+                                label: fruit.labelFor(locale),
+                                selected: fruit == data.fruit,
+                                theme: t,
+                                onTap: () => provider.selectFruit(fruit),
+                              );
+                            }).toList(),
+                          ),
+                        ],
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: _taskController,
+                    onChanged: provider.setTaskName,
+                    style: TextStyle(
+                      color: t.textPrimary,
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w500,
+                    ),
+                    decoration: InputDecoration(
+                      hintText: s.taskHint,
+                      hintStyle: TextStyle(
+                        color: t.textSecondary,
+                        fontSize: 13.5,
+                      ),
+                      prefixIcon: Icon(
+                        Icons.edit_note_rounded,
+                        color: accent,
+                        size: 20,
+                      ),
+                      filled: true,
+                      fillColor: t.inputBg,
+                      isDense: true,
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 10,
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide(color: t.border),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide(color: t.border),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide(color: accent, width: 1.5),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  // 1. Tempo de Foco
+                  Selector<PomodoroProvider, int>(
+                    selector: (_, p) => p.selectedMinutes,
+                    builder: (_, selectedMinutes, _) => _ChipSelectorRow(
+                      title: s.focusDuration,
+                      options: ConfigScreen.durationOptions,
+                      selected: selectedMinutes,
+                      suffix: ' min',
+                      accentColor: accent,
+                      theme: t,
+                      onSelect: provider.selectMinutes,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  // 2. Pausa Curta
+                  Selector<PomodoroProvider, int>(
+                    selector: (_, p) => p.shortBreakMinutes,
+                    builder: (_, shortBreakMinutes, _) => _ChipSelectorRow(
+                      title: s.shortBreak,
+                      options: ConfigScreen.shortBreakOptions,
+                      selected: shortBreakMinutes,
+                      suffix: ' min',
+                      accentColor: const Color(0xFF26A69A),
+                      theme: t,
+                      onSelect: provider.selectShortBreak,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  // 3. Pausa Longa
+                  Selector<PomodoroProvider, int>(
+                    selector: (_, p) => p.longBreakMinutes,
+                    builder: (_, longBreakMinutes, _) => _ChipSelectorRow(
+                      title: s.longBreak,
+                      options: ConfigScreen.longBreakOptions,
+                      selected: longBreakMinutes,
+                      suffix: ' min',
+                      accentColor: const Color(0xFF29B6F6),
+                      theme: t,
+                      onSelect: provider.selectLongBreak,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  // 4. Ciclos até Pausa Longa
+                  Selector<PomodoroProvider, int>(
+                    selector: (_, p) => p.cyclesBeforeLongBreak,
+                    builder: (_, cycles, _) => _ChipSelectorRow(
+                      title: s.cyclesUntilLong,
+                      options: ConfigScreen.cycleOptions,
+                      selected: cycles,
+                      suffix: 'x',
+                      accentColor: accent,
+                      theme: t,
+                      onSelect: provider.selectCycles,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  // 5. Widget Size (P / M / G) + Auto-iniciar intervalos
                   Row(
                     children: [
-                      const Text(
-                        'ESCOLHA SUA FRUTA',
-                        style: TextStyle(
-                          color: Color(0xFF8C91A6),
-                          fontSize: 10.5,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 1.1,
+                      Selector<PomodoroProvider, WidgetSize>(
+                        selector: (_, p) => p.widgetSize,
+                        builder: (_, widgetSize, _) => _WidgetSizeSelector(
+                          label: s.widgetSizeLabel,
+                          selectedSize: widgetSize,
+                          accentColor: accent,
+                          theme: t,
+                          onSelect: provider.selectWidgetSize,
                         ),
                       ),
                       const Spacer(),
-                      GestureDetector(
-                        onTap: () => _showCategoryEditor(
-                          context,
-                          data.fruit,
-                          data.category,
-                        ),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 3,
-                          ),
+                      Selector<PomodoroProvider, bool>(
+                        selector: (_, p) => p.autoStartBreaks,
+                        builder: (_, autoStartBreaks, _) => Container(
+                          height: 32,
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
                           decoration: BoxDecoration(
-                            color: accent.withValues(alpha: 0.14),
-                            borderRadius: BorderRadius.circular(999),
-                            border: Border.all(
-                              color: accent.withValues(alpha: 0.35),
-                            ),
+                            color: t.cardBg,
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(color: t.border),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Text(
-                                data.category,
-                                style: const TextStyle(
-                                  color: Color(0xFFE6E8F0),
+                                s.autoBreaks,
+                                style: TextStyle(
+                                  color: t.textSecondary,
                                   fontSize: 10.5,
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
-                              const SizedBox(width: 4),
-                              Icon(
-                                Icons.edit_outlined,
-                                size: 11,
-                                color: accent,
+                              const SizedBox(width: 2),
+                              SizedBox(
+                                width: 40,
+                                height: 24,
+                                child: Transform.scale(
+                                  scale: 0.70,
+                                  child: Switch(
+                                    value: autoStartBreaks,
+                                    onChanged: provider.toggleAutoStartBreaks,
+                                    activeThumbColor: const Color(0xFF26A69A),
+                                    materialTapTargetSize:
+                                        MaterialTapTargetSize.shrinkWrap,
+                                  ),
+                                ),
                               ),
                             ],
                           ),
@@ -228,184 +422,47 @@ class _ConfigScreenState extends State<ConfigScreen> {
                     ],
                   ),
                   const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 6,
-                    runSpacing: 6,
-                    children: FruitType.values.map((fruit) {
-                      return _FruitThumbnail(
-                        fruit: fruit,
-                        selected: fruit == data.fruit,
-                        onTap: () => provider.selectFruit(fruit),
-                      );
-                    }).toList(),
-                  ),
-                ],
-              );
-            },
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _taskController,
-            onChanged: provider.setTaskName,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 13.5,
-              fontWeight: FontWeight.w500,
-            ),
-            decoration: InputDecoration(
-              hintText: 'O que você vai focar agora?',
-              hintStyle: const TextStyle(
-                color: Color(0xFF7B8094),
-                fontSize: 13.5,
-              ),
-              prefixIcon: Icon(
-                Icons.edit_note_rounded,
-                color: accent,
-                size: 20,
-              ),
-              filled: true,
-              fillColor: const Color(0xFF1D1F28),
-              isDense: true,
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: 12,
-                vertical: 10,
-              ),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: const BorderSide(color: Color(0xFF2C303E)),
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: const BorderSide(color: Color(0xFF2C303E)),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: BorderSide(color: accent, width: 1.5),
-              ),
-            ),
-          ),
-          const SizedBox(height: 12),
-          // 1. Tempo de Foco
-          Selector<PomodoroProvider, int>(
-            selector: (_, p) => p.selectedMinutes,
-            builder: (_, selectedMinutes, _) => _ChipSelectorRow(
-              title: 'TEMPO DE FOCO',
-              options: ConfigScreen.durationOptions,
-              selected: selectedMinutes,
-              suffix: ' min',
-              accentColor: accent,
-              onSelect: provider.selectMinutes,
-            ),
-          ),
-          const SizedBox(height: 10),
-          // 2. Pausa Curta
-          Selector<PomodoroProvider, int>(
-            selector: (_, p) => p.shortBreakMinutes,
-            builder: (_, shortBreakMinutes, _) => _ChipSelectorRow(
-              title: 'PAUSA CURTA',
-              options: ConfigScreen.shortBreakOptions,
-              selected: shortBreakMinutes,
-              suffix: ' min',
-              accentColor: const Color(0xFF64FFDA),
-              onSelect: provider.selectShortBreak,
-            ),
-          ),
-          const SizedBox(height: 10),
-          // 3. Pausa Longa
-          Selector<PomodoroProvider, int>(
-            selector: (_, p) => p.longBreakMinutes,
-            builder: (_, longBreakMinutes, _) => _ChipSelectorRow(
-              title: 'PAUSA LONGA',
-              options: ConfigScreen.longBreakOptions,
-              selected: longBreakMinutes,
-              suffix: ' min',
-              accentColor: const Color(0xFF40C4FF),
-              onSelect: provider.selectLongBreak,
-            ),
-          ),
-          const SizedBox(height: 10),
-          // 4. Ciclos até Pausa Longa
-          Selector<PomodoroProvider, int>(
-            selector: (_, p) => p.cyclesBeforeLongBreak,
-            builder: (_, cycles, _) => _ChipSelectorRow(
-              title: 'CICLOS ATÉ PAUSA LONGA',
-              options: ConfigScreen.cycleOptions,
-              selected: cycles,
-              suffix: 'x',
-              accentColor: accent,
-              onSelect: provider.selectCycles,
-            ),
-          ),
-          const SizedBox(height: 10),
-          // 5. Widget Size (P / M / G) + Auto-iniciar intervalos
-          Row(
-            children: [
-              Selector<PomodoroProvider, WidgetSize>(
-                selector: (_, p) => p.widgetSize,
-                builder: (_, widgetSize, _) => _WidgetSizeSelector(
-                  selectedSize: widgetSize,
-                  accentColor: accent,
-                  onSelect: provider.selectWidgetSize,
-                ),
-              ),
-              const Spacer(),
-              Selector<PomodoroProvider, bool>(
-                selector: (_, p) => p.autoStartBreaks,
-                builder: (_, autoStartBreaks, _) => Container(
-                  height: 32,
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF1A1C24),
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: const Color(0xFF272A36)),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
+                  // 6. Aparência e Idioma (Claro/Escuro + PT/EN)
+                  Row(
                     children: [
-                      const Text(
-                        'Auto intervalos',
-                        style: TextStyle(
-                          color: Color(0xFFB4B9CC),
-                          fontSize: 10.5,
-                          fontWeight: FontWeight.w600,
-                        ),
+                      _SegmentedAppearanceToggle(
+                        label: s.themeLabel,
+                        leftText: s.lightLabel,
+                        rightText: s.darkLabel,
+                        isRightSelected: t.isDark,
+                        accentColor: accent,
+                        theme: t,
+                        onSelectLeft: () => provider.setDarkMode(false),
+                        onSelectRight: () => provider.setDarkMode(true),
                       ),
-                      const SizedBox(width: 2),
-                      SizedBox(
-                        width: 40,
-                        height: 24,
-                        child: Transform.scale(
-                          scale: 0.70,
-                          child: Switch(
-                            value: autoStartBreaks,
-                            onChanged: provider.toggleAutoStartBreaks,
-                            activeThumbColor: const Color(0xFF64FFDA),
-                            materialTapTargetSize:
-                                MaterialTapTargetSize.shrinkWrap,
-                          ),
-                        ),
+                      const Spacer(),
+                      _SegmentedAppearanceToggle(
+                        label: s.languageLabel,
+                        leftText: 'PT',
+                        rightText: 'EN',
+                        isRightSelected: locale == AppLocale.en,
+                        accentColor: accent,
+                        theme: t,
+                        onSelectLeft: () => provider.setLocale(AppLocale.pt),
+                        onSelectRight: () => provider.setLocale(AppLocale.en),
                       ),
                     ],
                   ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
+                  const SizedBox(height: 8),
                 ],
               ),
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
           SizedBox(
             width: double.infinity,
-            height: 46,
+            height: 44,
             child: ElevatedButton.icon(
               onPressed: provider.startFocus,
               icon: const Icon(Icons.play_arrow_rounded, size: 22),
-              label: const Text(
-                'Iniciar Foco',
-                style: TextStyle(
+              label: Text(
+                s.startFocus,
+                style: const TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 0.3,
@@ -434,68 +491,184 @@ class _TopBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final provider = context.read<PomodoroProvider>();
 
-    return Selector<PomodoroProvider, ({Color accentColor, bool isMuted})>(
+    return Selector<
+        PomodoroProvider,
+        ({
+          Color accentColor,
+          bool isMuted,
+          AppLocale locale,
+          bool isDarkMode,
+        })>(
       selector: (_, p) => (
         accentColor: p.selectedFruit.accentColor,
         isMuted: p.isMuted,
+        locale: p.locale,
+        isDarkMode: p.isDarkMode,
       ),
-      builder: (_, data, _) => GestureDetector(
-        behavior: HitTestBehavior.translucent,
-        onPanStart: (_) => provider.startWindowDragging(),
-        child: Container(
-          height: 42,
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Row(
-            children: [
-              Container(
-                width: 9,
-                height: 9,
-                decoration: BoxDecoration(
-                  color: data.accentColor,
-                  shape: BoxShape.circle,
+      builder: (_, data, _) {
+        final s = AppStrings(data.locale);
+        final t = AppThemeColors.of(data.isDarkMode);
+        return GestureDetector(
+          behavior: HitTestBehavior.translucent,
+          onPanStart: (_) => provider.startWindowDragging(),
+          child: Container(
+            height: 42,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Row(
+              children: [
+                Container(
+                  width: 9,
+                  height: 9,
+                  decoration: BoxDecoration(
+                    color: data.accentColor,
+                    shape: BoxShape.circle,
+                  ),
                 ),
-              ),
-              const SizedBox(width: 8),
-              const Text(
-                'Fruit Focus',
-                style: TextStyle(
-                  color: Color(0xFFE6E8F0),
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 0.2,
+                const SizedBox(width: 8),
+                Text(
+                  'Fruit Focus',
+                  style: TextStyle(
+                    color: t.textPrimary,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.2,
+                  ),
                 ),
-              ),
-              const Spacer(),
-              IconButton(
-                onPressed: provider.toggleMute,
-                tooltip: data.isMuted ? 'Som mudo' : 'Som ativado',
-                splashRadius: 16,
-                padding: EdgeInsets.zero,
-                constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
-                icon: Icon(
-                  data.isMuted
-                      ? Icons.volume_off_rounded
-                      : Icons.volume_up_rounded,
-                  size: 17,
-                  color: data.isMuted
-                      ? const Color(0xFF6B7085)
-                      : data.accentColor,
+                const Spacer(),
+                IconButton(
+                  onPressed: provider.toggleMute,
+                  tooltip: data.isMuted ? s.soundOffTooltip : s.soundOnTooltip,
+                  splashRadius: 16,
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+                  icon: Icon(
+                    data.isMuted
+                        ? Icons.volume_off_rounded
+                        : Icons.volume_up_rounded,
+                    size: 17,
+                    color: data.isMuted ? t.textSecondary : data.accentColor,
+                  ),
                 ),
-              ),
-              const SizedBox(width: 4),
-              IconButton(
-                onPressed: provider.closeWindow,
-                tooltip: 'Fechar',
-                splashRadius: 16,
-                padding: EdgeInsets.zero,
-                constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
-                icon: const Icon(
-                  Icons.close_rounded,
-                  size: 18,
-                  color: Color(0xFF8C91A6),
+                const SizedBox(width: 4),
+                IconButton(
+                  onPressed: provider.closeWindow,
+                  tooltip: s.closeTooltip,
+                  splashRadius: 16,
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+                  icon: Icon(
+                    Icons.close_rounded,
+                    size: 18,
+                    color: t.textSecondary,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _SegmentedAppearanceToggle extends StatelessWidget {
+  const _SegmentedAppearanceToggle({
+    required this.label,
+    required this.leftText,
+    required this.rightText,
+    required this.isRightSelected,
+    required this.accentColor,
+    required this.theme,
+    required this.onSelectLeft,
+    required this.onSelectRight,
+  });
+
+  final String label;
+  final String leftText;
+  final String rightText;
+  final bool isRightSelected;
+  final Color accentColor;
+  final AppThemeColors theme;
+  final VoidCallback onSelectLeft;
+  final VoidCallback onSelectRight;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 30,
+      padding: const EdgeInsets.symmetric(horizontal: 6),
+      decoration: BoxDecoration(
+        color: theme.cardBg,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: theme.border),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            label,
+            style: TextStyle(
+              color: theme.textSecondary,
+              fontSize: 10.5,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(width: 4),
+          _MiniSegOption(
+            text: leftText,
+            selected: !isRightSelected,
+            accentColor: accentColor,
+            theme: theme,
+            onTap: onSelectLeft,
+          ),
+          const SizedBox(width: 3),
+          _MiniSegOption(
+            text: rightText,
+            selected: isRightSelected,
+            accentColor: accentColor,
+            theme: theme,
+            onTap: onSelectRight,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MiniSegOption extends StatelessWidget {
+  const _MiniSegOption({
+    required this.text,
+    required this.selected,
+    required this.accentColor,
+    required this.theme,
+    required this.onTap,
+  });
+
+  final String text;
+  final bool selected;
+  final Color accentColor;
+  final AppThemeColors theme;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
+        decoration: BoxDecoration(
+          color: selected ? accentColor.withValues(alpha: 0.22) : theme.inputBg,
+          borderRadius: BorderRadius.circular(6),
+          border: Border.all(
+            color: selected ? accentColor : theme.border,
+          ),
+        ),
+        child: Text(
+          text,
+          style: TextStyle(
+            color: selected ? theme.textPrimary : theme.textSecondary,
+            fontSize: 10,
+            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
           ),
         ),
       ),
@@ -505,13 +678,17 @@ class _TopBar extends StatelessWidget {
 
 class _WidgetSizeSelector extends StatelessWidget {
   const _WidgetSizeSelector({
+    required this.label,
     required this.selectedSize,
     required this.accentColor,
+    required this.theme,
     required this.onSelect,
   });
 
+  final String label;
   final WidgetSize selectedSize;
   final Color accentColor;
+  final AppThemeColors theme;
   final ValueChanged<WidgetSize> onSelect;
 
   @override
@@ -520,17 +697,17 @@ class _WidgetSizeSelector extends StatelessWidget {
       height: 32,
       padding: const EdgeInsets.symmetric(horizontal: 8),
       decoration: BoxDecoration(
-        color: const Color(0xFF1A1C24),
+        color: theme.cardBg,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: const Color(0xFF272A36)),
+        border: Border.all(color: theme.border),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Text(
-            'Tam.',
+          Text(
+            label,
             style: TextStyle(
-              color: Color(0xFF8C91A6),
+              color: theme.textSecondary,
               fontSize: 10.5,
               fontWeight: FontWeight.w600,
             ),
@@ -551,18 +728,16 @@ class _WidgetSizeSelector extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: isSelected
                         ? accentColor.withValues(alpha: 0.25)
-                        : const Color(0xFF14151B),
+                        : theme.inputBg,
                     borderRadius: BorderRadius.circular(6),
                     border: Border.all(
-                      color: isSelected ? accentColor : const Color(0xFF2C303E),
+                      color: isSelected ? accentColor : theme.border,
                     ),
                   ),
                   child: Text(
                     size.label,
                     style: TextStyle(
-                      color: isSelected
-                          ? Colors.white
-                          : const Color(0xFF9EA3B8),
+                      color: isSelected ? theme.textPrimary : theme.textSecondary,
                       fontSize: 10.5,
                       fontWeight:
                           isSelected ? FontWeight.w700 : FontWeight.w500,
@@ -582,11 +757,17 @@ class _PillTabSelector extends StatelessWidget {
   const _PillTabSelector({
     required this.selectedIndex,
     required this.accentColor,
+    required this.theme,
+    required this.timerLabel,
+    required this.statsLabel,
     required this.onSelect,
   });
 
   final int selectedIndex;
   final Color accentColor;
+  final AppThemeColors theme;
+  final String timerLabel;
+  final String statsLabel;
   final ValueChanged<int> onSelect;
 
   @override
@@ -595,24 +776,26 @@ class _PillTabSelector extends StatelessWidget {
       height: 36,
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
-        color: const Color(0xFF1A1C24),
+        color: theme.cardBg,
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: const Color(0xFF272A36)),
+        border: Border.all(color: theme.border),
       ),
       child: Row(
         children: [
           _TabPill(
-            label: 'Timer',
+            label: timerLabel,
             icon: Icons.timer_outlined,
             selected: selectedIndex == 0,
             accentColor: accentColor,
+            theme: theme,
             onTap: () => onSelect(0),
           ),
           _TabPill(
-            label: 'Estatísticas',
+            label: statsLabel,
             icon: Icons.bar_chart_rounded,
             selected: selectedIndex == 1,
             accentColor: accentColor,
+            theme: theme,
             onTap: () => onSelect(1),
           ),
         ],
@@ -627,6 +810,7 @@ class _TabPill extends StatelessWidget {
     required this.icon,
     required this.selected,
     required this.accentColor,
+    required this.theme,
     required this.onTap,
   });
 
@@ -634,6 +818,7 @@ class _TabPill extends StatelessWidget {
   final IconData icon;
   final bool selected;
   final Color accentColor;
+  final AppThemeColors theme;
   final VoidCallback onTap;
 
   @override
@@ -645,7 +830,7 @@ class _TabPill extends StatelessWidget {
           duration: const Duration(milliseconds: 180),
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: selected ? const Color(0xFF252836) : Colors.transparent,
+            color: selected ? theme.inputBg : Colors.transparent,
             borderRadius: BorderRadius.circular(999),
             border: selected
                 ? Border.all(color: accentColor.withValues(alpha: 0.45))
@@ -657,13 +842,13 @@ class _TabPill extends StatelessWidget {
               Icon(
                 icon,
                 size: 14,
-                color: selected ? accentColor : const Color(0xFF8C91A6),
+                color: selected ? accentColor : theme.textSecondary,
               ),
               const SizedBox(width: 6),
               Text(
                 label,
                 style: TextStyle(
-                  color: selected ? Colors.white : const Color(0xFF8C91A6),
+                  color: selected ? theme.textPrimary : theme.textSecondary,
                   fontSize: 12,
                   fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                 ),
@@ -683,6 +868,7 @@ class _ChipSelectorRow extends StatelessWidget {
     required this.selected,
     required this.suffix,
     required this.accentColor,
+    required this.theme,
     required this.onSelect,
   });
 
@@ -691,6 +877,7 @@ class _ChipSelectorRow extends StatelessWidget {
   final int selected;
   final String suffix;
   final Color accentColor;
+  final AppThemeColors theme;
   final ValueChanged<int> onSelect;
 
   @override
@@ -700,8 +887,8 @@ class _ChipSelectorRow extends StatelessWidget {
       children: [
         Text(
           title,
-          style: const TextStyle(
-            color: Color(0xFF8C91A6),
+          style: TextStyle(
+            color: theme.textSecondary,
             fontSize: 10.5,
             fontWeight: FontWeight.w700,
             letterSpacing: 1.0,
@@ -718,6 +905,7 @@ class _ChipSelectorRow extends StatelessWidget {
                   label: '$val$suffix',
                   selected: isSelected,
                   accentColor: accentColor,
+                  theme: theme,
                   onTap: () => onSelect(val),
                 ),
               ),
@@ -732,12 +920,16 @@ class _ChipSelectorRow extends StatelessWidget {
 class _FruitThumbnail extends StatelessWidget {
   const _FruitThumbnail({
     required this.fruit,
+    required this.label,
     required this.selected,
+    required this.theme,
     required this.onTap,
   });
 
   final FruitType fruit;
+  final String label;
   final bool selected;
+  final AppThemeColors theme;
   final VoidCallback onTap;
 
   @override
@@ -749,10 +941,10 @@ class _FruitThumbnail extends StatelessWidget {
         width: 58,
         padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 2),
         decoration: BoxDecoration(
-          color: selected ? const Color(0xFF222532) : const Color(0xFF191B23),
+          color: selected ? theme.inputBg : theme.cardBg,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: selected ? fruit.accentColor : const Color(0xFF272A36),
+            color: selected ? fruit.accentColor : theme.border,
             width: selected ? 1.8 : 1,
           ),
         ),
@@ -772,11 +964,11 @@ class _FruitThumbnail extends StatelessWidget {
             ),
             const SizedBox(height: 3),
             Text(
-              fruit.label,
+              label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                color: selected ? Colors.white : const Color(0xFF8C91A6),
+                color: selected ? theme.textPrimary : theme.textSecondary,
                 fontSize: 9.5,
                 fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
               ),
@@ -793,19 +985,21 @@ class _DurationChip extends StatelessWidget {
     required this.label,
     required this.selected,
     required this.accentColor,
+    required this.theme,
     required this.onTap,
   });
 
   final String label;
   final bool selected;
   final Color accentColor;
+  final AppThemeColors theme;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final isLightAccent = accentColor.computeLuminance() > 0.55;
     return Material(
-      color: selected ? accentColor : const Color(0xFF1D1F28),
+      color: selected ? accentColor : theme.inputBg,
       borderRadius: BorderRadius.circular(10),
       child: InkWell(
         onTap: onTap,
@@ -816,7 +1010,7 @@ class _DurationChip extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(10),
             border: Border.all(
-              color: selected ? Colors.white24 : const Color(0xFF2C303E),
+              color: selected ? Colors.white24 : theme.border,
             ),
           ),
           child: Text(
@@ -824,7 +1018,7 @@ class _DurationChip extends StatelessWidget {
             style: TextStyle(
               color: selected
                   ? (isLightAccent ? const Color(0xFF14151B) : Colors.white)
-                  : const Color(0xFFB4B9CC),
+                  : theme.textSecondary,
               fontSize: 11.5,
               fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
             ),

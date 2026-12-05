@@ -8,7 +8,9 @@ import '../widgets/sliced_fruit_painter.dart';
 /// Botanical flat-lay wallpaper background using the app's real [SlicedFruitPainter]
 /// widgets at varied sizes, rotations, and soft opacity over warm cream paper.
 class FruitPatternBackground extends StatelessWidget {
-  const FruitPatternBackground({super.key});
+  const FruitPatternBackground({super.key, this.isDarkMode = false});
+
+  final bool isDarkMode;
 
   static const _tilePlacements = <_FruitTileItem>[
     _FruitTileItem(FruitType.tomato, 56, 60, 76, -0.22),
@@ -34,9 +36,9 @@ class FruitPatternBackground extends StatelessWidget {
     return IgnorePointer(
       child: RepaintBoundary(
         child: ColoredBox(
-          color: const Color(0xFFFAF8F5),
+          color: isDarkMode ? const Color(0xFF121218) : const Color(0xFFFAF8F5),
           child: Opacity(
-            opacity: 0.25,
+            opacity: isDarkMode ? 0.18 : 0.25,
             child: LayoutBuilder(
               builder: (context, constraints) {
                 final cols = (constraints.maxWidth / _tileSize).ceil().clamp(1, 6);

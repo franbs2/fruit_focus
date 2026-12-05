@@ -2,14 +2,25 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../l10n/app_strings.dart';
 import '../models/fruit_type.dart';
+import '../theme/app_theme.dart';
 import '../widgets/sliced_fruit_painter.dart';
 import 'editorial_widgets.dart';
 import 'fruit_pattern_background.dart';
 
-/// Official Flutter Web Landing Page for Fruit Focus.
+/// Official Flutter Web Landing Page for Fruit Focus (PT/EN, Light/Dark).
+/// Wraps the central 960px column in a solid container so the botanical fruit
+/// pattern frames only the outer lateral margins.
 class LandingPage extends StatefulWidget {
-  const LandingPage({super.key});
+  const LandingPage({
+    super.key,
+    this.initialLocale,
+    this.initialDarkMode = false,
+  });
+
+  final AppLocale? initialLocale;
+  final bool initialDarkMode;
 
   @override
   State<LandingPage> createState() => _LandingPageState();
@@ -20,6 +31,8 @@ class _LandingPageState extends State<LandingPage> {
   final _installKey = GlobalKey();
   final _supportKey = GlobalKey();
 
+  late AppLocale _locale;
+  late bool _isDarkMode;
   FruitType _activeFruit = FruitType.tomato;
 
   static const _repoUrl = 'https://github.com/franbs2/fruit_focus';
@@ -33,6 +46,13 @@ class _LandingPageState extends State<LandingPage> {
       'curl -L -o FruitFocus-x86_64.AppImage https://github.com/franbs2/fruit_focus/releases/latest/download/FruitFocus-x86_64.AppImage && chmod +x FruitFocus-x86_64.AppImage && ./FruitFocus-x86_64.AppImage';
   static const _debCmd =
       'curl -L -o fruit-focus.deb https://github.com/franbs2/fruit_focus/releases/latest/download/fruit-focus_1.0.0_amd64.deb && sudo apt install -y ./fruit-focus.deb';
+
+  @override
+  void initState() {
+    super.initState();
+    _locale = widget.initialLocale ?? AppLocale.fromSystem();
+    _isDarkMode = widget.initialDarkMode;
+  }
 
   void _scrollTo(GlobalKey key) {
     final target = key.currentContext;
@@ -71,37 +91,72 @@ class _LandingPageState extends State<LandingPage> {
 
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings(_locale);
+    final t = _isDarkMode
+        ? const AppThemeColors(
+            isDark: true,
+            windowBg: Color(0xFF18181F),
+            cardBg: Color(0xFF1F2029),
+            inputBg: Color(0xFF14151B),
+            border: Color(0xFF2B2E3B),
+            textPrimary: Color(0xFFF3F4F8),
+            textSecondary: Color(0xFFA4A9BE),
+            pillBg: Color(0xD914151B),
+            pillText: Color(0xFFF3F4F8),
+            hoverBadgeBg: Color(0xBD121318),
+            hoverBadgeText: Colors.white,
+          )
+        : AppThemeColors.light;
+
+    final columnSurface = _isDarkMode ? const Color(0xFF18181F) : Colors.white;
+
     return Scaffold(
-      backgroundColor: const Color(0xFFFAF8F5),
+      backgroundColor:
+          _isDarkMode ? const Color(0xFF121218) : const Color(0xFFFAF8F5),
       body: Stack(
         children: [
-          const Positioned.fill(child: FruitPatternBackground()),
+          Positioned.fill(
+            child: FruitPatternBackground(isDarkMode: _isDarkMode),
+          ),
           SingleChildScrollView(
             child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 960),
-                child: Padding(
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: columnSurface,
+                    border: Border.symmetric(
+                      vertical: BorderSide(color: t.border, width: 1),
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black
+                            .withValues(alpha: _isDarkMode ? 0.35 : 0.06),
+                        blurRadius: 32,
+                        offset: const Offset(0, 8),
+                      ),
+                    ],
+                  ),
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 20,
-                    vertical: 20,
+                    horizontal: 28,
+                    vertical: 24,
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      _buildHeader(context),
+                      _buildHeader(context, s, t),
                       const SizedBox(height: 36),
-                      _buildHero(context),
+                      _buildHero(context, s, t),
                       const SizedBox(height: 56),
-                      _buildFruitShowcase(context),
+                      _buildFruitShowcase(context, s, t),
                       const SizedBox(height: 56),
-                      _buildWhySection(context),
+                      _buildWhySection(context, s, t),
                       const SizedBox(height: 56),
-                      _buildInstallSection(context),
+                      _buildInstallSection(context, s, t),
                       const SizedBox(height: 56),
-                      _buildCommunitySection(context),
+                      _buildCommunitySection(context, s, t),
                       const SizedBox(height: 48),
-                      _buildFooter(),
-                      const SizedBox(height: 16),
+                      _buildFooter(s, t),
                     ],
                   ),
                 ),
@@ -113,10 +168,11 @@ class _LandingPageState extends State<LandingPage> {
     );
   }
 
-  Widget _buildHeader(BuildContext context) {
-    final isCompact = MediaQuery.sizeOf(context).width < 600;
+  Widget _buildHeader(BuildContext context, AppStrings s, AppThemeColors t) {
+    final isCompact = MediaQuery.sizeOf(context).width < 660;
 
     return EditorialCard(
+      theme: t,
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
       child: Row(
         children: [
@@ -132,10 +188,10 @@ class _LandingPageState extends State<LandingPage> {
             ),
           ),
           const SizedBox(width: 10),
-          const Text(
+          Text(
             'Fruit Focus',
             style: TextStyle(
-              color: Color(0xFF1F2421),
+              color: t.textPrimary,
               fontSize: 16,
               fontWeight: FontWeight.w800,
               letterSpacing: -0.2,
@@ -144,31 +200,57 @@ class _LandingPageState extends State<LandingPage> {
           const Spacer(),
           if (!isCompact) ...[
             _HeaderLink(
-              label: 'Frutas',
+              label: s.navFruits,
+              theme: t,
               onTap: () => _scrollTo(_fruitsKey),
             ),
             _HeaderLink(
-              label: 'Instalar',
+              label: s.navInstall,
+              theme: t,
               onTap: () => _scrollTo(_installKey),
             ),
             _HeaderLink(
-              label: 'Apoiar',
+              label: s.navSupport,
+              theme: t,
               onTap: () => _scrollTo(_supportKey),
             ),
           ],
           _HeaderLink(
             label: 'GitHub',
+            theme: t,
             onTap: () => _openUrl(_repoUrl),
+          ),
+          const SizedBox(width: 6),
+          IconButton(
+            onPressed: () => setState(() => _isDarkMode = !_isDarkMode),
+            tooltip: _isDarkMode ? s.lightLabel : s.darkLabel,
+            splashRadius: 18,
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+            icon: Icon(
+              _isDarkMode
+                  ? Icons.light_mode_outlined
+                  : Icons.dark_mode_outlined,
+              size: 18,
+              color: t.textSecondary,
+            ),
+          ),
+          const SizedBox(width: 6),
+          _LanguageToggle(
+            locale: _locale,
+            theme: t,
+            onSelect: (next) => setState(() => _locale = next),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildHero(BuildContext context) {
+  Widget _buildHero(BuildContext context, AppStrings s, AppThemeColors t) {
     final isNarrow = MediaQuery.sizeOf(context).width < 780;
 
     final heroCopy = EditorialCard(
+      theme: t,
       padding: const EdgeInsets.all(28),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -176,24 +258,32 @@ class _LandingPageState extends State<LandingPage> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             decoration: BoxDecoration(
-              color: const Color(0xFFEAF4EC),
+              color: t.isDark
+                  ? const Color(0x262E7D32)
+                  : const Color(0xFFEAF4EC),
               borderRadius: BorderRadius.circular(999),
-              border: Border.all(color: const Color(0xFFC8E6C9)),
+              border: Border.all(
+                color: t.isDark
+                    ? const Color(0x554CAF50)
+                    : const Color(0xFFC8E6C9),
+              ),
             ),
-            child: const Text(
-              'Linux Desktop • 100% Offline • MIT',
+            child: Text(
+              s.heroBadge,
               style: TextStyle(
-                color: Color(0xFF2E7D32),
+                color: t.isDark
+                    ? const Color(0xFF81C784)
+                    : const Color(0xFF2E7D32),
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
               ),
             ),
           ),
           const SizedBox(height: 16),
-          const Text(
-            'Um timer Pomodoro leve, visual e sem distrações para o seu desktop Linux.',
+          Text(
+            s.heroTitle,
             style: TextStyle(
-              color: Color(0xFF1F2421),
+              color: t.textPrimary,
               fontSize: 30,
               height: 1.18,
               fontWeight: FontWeight.w800,
@@ -201,10 +291,10 @@ class _LandingPageState extends State<LandingPage> {
             ),
           ),
           const SizedBox(height: 14),
-          const Text(
-            'O app flutua discretamente sobre suas janelas com fundo 100% transparente e só mostra o relógio quando você passa o mouse por cima.',
+          Text(
+            s.heroSubtitle,
             style: TextStyle(
-              color: Color(0xFF525B56),
+              color: t.textSecondary,
               fontSize: 15.5,
               height: 1.55,
             ),
@@ -217,9 +307,9 @@ class _LandingPageState extends State<LandingPage> {
               ElevatedButton.icon(
                 onPressed: () => _scrollTo(_installKey),
                 icon: const Icon(Icons.download_rounded, size: 19),
-                label: const Text(
-                  'Baixar para Linux',
-                  style: TextStyle(fontWeight: FontWeight.w700),
+                label: Text(
+                  s.downloadForLinux,
+                  style: const TextStyle(fontWeight: FontWeight.w700),
                 ),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFFD93829),
@@ -237,13 +327,13 @@ class _LandingPageState extends State<LandingPage> {
               OutlinedButton.icon(
                 onPressed: () => _openUrl(_repoUrl),
                 icon: const Icon(Icons.code_rounded, size: 18),
-                label: const Text(
-                  'Código no GitHub',
-                  style: TextStyle(fontWeight: FontWeight.w700),
+                label: Text(
+                  s.codeOnGithub,
+                  style: const TextStyle(fontWeight: FontWeight.w700),
                 ),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: const Color(0xFF1F2421),
-                  side: const BorderSide(color: Color(0xFFD8D0C5)),
+                  foregroundColor: t.textPrimary,
+                  side: BorderSide(color: t.border),
                   padding: const EdgeInsets.symmetric(
                     horizontal: 18,
                     vertical: 15,
@@ -261,6 +351,8 @@ class _LandingPageState extends State<LandingPage> {
 
     final preview = InteractiveWidgetPreview(
       fruit: _activeFruit,
+      locale: _locale,
+      theme: t,
       onCycleFruit: _cycleFruit,
     );
 
@@ -284,16 +376,20 @@ class _LandingPageState extends State<LandingPage> {
     );
   }
 
-  Widget _buildFruitShowcase(BuildContext context) {
+  Widget _buildFruitShowcase(
+    BuildContext context,
+    AppStrings s,
+    AppThemeColors t,
+  ) {
     return Column(
       key: _fruitsKey,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const _SectionHeading(
-          eyebrow: 'ILUSTRAÇÕES EM CUSTOMPAINTER',
-          title: 'Escolha o sabor do seu foco',
-          subtitle:
-              'Clique em qualquer fruta abaixo para testá-la ao vivo no widget acima. Cada fruta guarda sua própria categoria editável.',
+        _SectionHeading(
+          eyebrow: s.fruitsEyebrow,
+          title: s.fruitsTitle,
+          subtitle: s.fruitsSubtitle,
+          theme: t,
         ),
         const SizedBox(height: 20),
         LayoutBuilder(
@@ -321,17 +417,17 @@ class _LandingPageState extends State<LandingPage> {
                           vertical: 16,
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: t.isDark ? t.cardBg : Colors.white,
                           borderRadius: BorderRadius.circular(16),
                           border: Border.all(
-                            color: isSelected
-                                ? fruit.accentColor
-                                : const Color(0xFFE8E2D9),
+                            color: isSelected ? fruit.accentColor : t.border,
                             width: isSelected ? 1.8 : 1,
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.04),
+                              color: Colors.black.withValues(
+                                alpha: t.isDark ? 0.20 : 0.04,
+                              ),
                               blurRadius: 14,
                               offset: const Offset(0, 4),
                             ),
@@ -352,9 +448,9 @@ class _LandingPageState extends State<LandingPage> {
                             ),
                             const SizedBox(height: 10),
                             Text(
-                              fruit.label,
-                              style: const TextStyle(
-                                color: Color(0xFF1F2421),
+                              fruit.labelFor(_locale),
+                              style: TextStyle(
+                                color: t.textPrimary,
                                 fontSize: 14.5,
                                 fontWeight: FontWeight.w700,
                               ),
@@ -366,13 +462,13 @@ class _LandingPageState extends State<LandingPage> {
                                 vertical: 3,
                               ),
                               decoration: BoxDecoration(
-                                color: const Color(0xFFF3EFEA),
+                                color: t.inputBg,
                                 borderRadius: BorderRadius.circular(999),
                               ),
                               child: Text(
-                                fruit.defaultCategory,
-                                style: const TextStyle(
-                                  color: Color(0xFF525B56),
+                                fruit.defaultCategoryFor(_locale),
+                                style: TextStyle(
+                                  color: t.textSecondary,
                                   fontSize: 11.5,
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -392,46 +488,46 @@ class _LandingPageState extends State<LandingPage> {
     );
   }
 
-  Widget _buildWhySection(BuildContext context) {
-    const items = [
+  Widget _buildWhySection(
+    BuildContext context,
+    AppStrings s,
+    AppThemeColors t,
+  ) {
+    final items = [
       (
         icon: Icons.layers_clear_rounded,
-        color: Color(0xFFD93829),
-        title: 'Flutua sem atrapalhar',
-        desc:
-            'Janela frameless com transparência real no Linux (GDK RGBA), sempre visível no canto que você escolher.',
+        color: const Color(0xFFD93829),
+        title: s.why1Title,
+        desc: s.why1Desc,
       ),
       (
         icon: Icons.visibility_outlined,
-        color: Color(0xFFEF6C00),
-        title: 'Sem ansiedade de relógio',
-        desc:
-            'Durante o foco você vê apenas a fruta girando. Os números MM:SS aparecem só quando você passa o mouse.',
+        color: const Color(0xFFEF6C00),
+        title: s.why2Title,
+        desc: s.why2Desc,
       ),
       (
         icon: Icons.autorenew_rounded,
-        color: Color(0xFF2E7D32),
-        title: 'Ciclos no seu ritmo',
-        desc:
-            'Configure foco, pausa curta, pausa longa e quantidade de ciclos, com pulso visual nos últimos 10 segundos.',
+        color: const Color(0xFF2E7D32),
+        title: s.why3Title,
+        desc: s.why3Desc,
       ),
       (
         icon: Icons.lock_outline_rounded,
-        color: Color(0xFF1F2421),
-        title: '100% offline e privado',
-        desc:
-            'Sem conta, sem nuvem e sem rastreamento. Todo o histórico de tarefas e estatísticas fica só no seu computador.',
+        color: t.textPrimary,
+        title: s.why4Title,
+        desc: s.why4Desc,
       ),
     ];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const _SectionHeading(
-          eyebrow: 'SIMPLES POR PROPÓSITO',
-          title: 'Por que usar o Fruit Focus?',
-          subtitle:
-              'Feito para acompanhar sua leitura, código ou estudo sem disputar atenção na tela.',
+        _SectionHeading(
+          eyebrow: s.whyEyebrow,
+          title: s.whyTitle,
+          subtitle: s.whySubtitle,
+          theme: t,
         ),
         const SizedBox(height: 20),
         LayoutBuilder(
@@ -448,6 +544,7 @@ class _LandingPageState extends State<LandingPage> {
                 return SizedBox(
                   width: cardWidth,
                   child: EditorialCard(
+                    theme: t,
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -455,7 +552,7 @@ class _LandingPageState extends State<LandingPage> {
                           width: 40,
                           height: 40,
                           decoration: BoxDecoration(
-                            color: item.color.withValues(alpha: 0.10),
+                            color: item.color.withValues(alpha: 0.12),
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: Icon(item.icon, color: item.color, size: 22),
@@ -467,8 +564,8 @@ class _LandingPageState extends State<LandingPage> {
                             children: [
                               Text(
                                 item.title,
-                                style: const TextStyle(
-                                  color: Color(0xFF1F2421),
+                                style: TextStyle(
+                                  color: t.textPrimary,
                                   fontSize: 15.5,
                                   fontWeight: FontWeight.w700,
                                 ),
@@ -476,8 +573,8 @@ class _LandingPageState extends State<LandingPage> {
                               const SizedBox(height: 6),
                               Text(
                                 item.desc,
-                                style: const TextStyle(
-                                  color: Color(0xFF525B56),
+                                style: TextStyle(
+                                  color: t.textSecondary,
                                   fontSize: 13.5,
                                   height: 1.5,
                                 ),
@@ -497,39 +594,42 @@ class _LandingPageState extends State<LandingPage> {
     );
   }
 
-  Widget _buildInstallSection(BuildContext context) {
+  Widget _buildInstallSection(
+    BuildContext context,
+    AppStrings s,
+    AppThemeColors t,
+  ) {
     final isNarrow = MediaQuery.sizeOf(context).width < 700;
 
     final appImageCard = _InstallCard(
       badge: 'Universal',
       badgeColor: const Color(0xFF2E7D32),
-      title: 'AppImage (Funciona em qualquer Linux)',
+      title: s.appImageTitle,
       command: _appImageCmd,
-      onCopy: () => _copyText(
-        _appImageCmd,
-        'Comando AppImage copiado!',
-      ),
+      copyLabel: s.copyCommand,
+      theme: t,
+      onCopy: () => _copyText(_appImageCmd, s.appImageCopied),
     );
 
     final debCard = _InstallCard(
       badge: 'Ubuntu / Mint / Debian',
       badgeColor: const Color(0xFFEF6C00),
-      title: 'Pacote .deb',
+      title: s.debTitle,
       command: _debCmd,
-      onCopy: () => _copyText(
-        _debCmd,
-        'Comando .deb copiado!',
-      ),
+      copyLabel: s.copyCommand,
+      theme: t,
+      onCopy: () => _copyText(_debCmd, s.debCopied),
     );
 
     return Column(
       key: _installKey,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const _SectionHeading(
-          eyebrow: 'INSTALAÇÃO NO LINUX',
-          title: 'Como Instalar no Linux',
-          subtitle: 'Copie um dos comandos abaixo e cole no seu terminal.',
+        _SectionHeading(
+          eyebrow: s.installEyebrow,
+          title: s.installTitle,
+          subtitle: s.installSubtitle,
+          theme: t,
         ),
         const SizedBox(height: 20),
         if (isNarrow) ...[
@@ -549,11 +649,15 @@ class _LandingPageState extends State<LandingPage> {
         Center(
           child: TextButton.icon(
             onPressed: () => _openUrl(_releasesUrl),
-            icon: const Icon(Icons.open_in_new_rounded, size: 16),
-            label: const Text(
-              'Prefere baixar manualmente? Acesse a página de Releases no GitHub.',
+            icon: Icon(
+              Icons.open_in_new_rounded,
+              size: 16,
+              color: t.textSecondary,
+            ),
+            label: Text(
+              s.manualDownload,
               style: TextStyle(
-                color: Color(0xFF525B56),
+                color: t.textSecondary,
                 fontWeight: FontWeight.w600,
                 decoration: TextDecoration.underline,
               ),
@@ -564,36 +668,43 @@ class _LandingPageState extends State<LandingPage> {
     );
   }
 
-  Widget _buildCommunitySection(BuildContext context) {
+  Widget _buildCommunitySection(
+    BuildContext context,
+    AppStrings s,
+    AppThemeColors t,
+  ) {
     final isNarrow = MediaQuery.sizeOf(context).width < 720;
 
     final bugCard = EditorialCard(
+      theme: t,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'COMUNIDADE & FEEDBACK',
+          Text(
+            s.feedbackEyebrow,
             style: TextStyle(
-              color: Color(0xFF2E7D32),
+              color: t.isDark
+                  ? const Color(0xFF81C784)
+                  : const Color(0xFF2E7D32),
               fontSize: 11,
               fontWeight: FontWeight.w700,
               letterSpacing: 1.0,
             ),
           ),
           const SizedBox(height: 8),
-          const Text(
-            'Encontrou algum bug ou tem uma ideia?',
+          Text(
+            s.feedbackTitle,
             style: TextStyle(
-              color: Color(0xFF1F2421),
+              color: t.textPrimary,
               fontSize: 18,
               fontWeight: FontWeight.w800,
             ),
           ),
           const SizedBox(height: 10),
-          const Text(
-            'Seu feedback ajuda a deixar o Fruit Focus ainda melhor em diferentes compositores Linux. Abra uma issue para relatar problemas ou sugerir novas frutas.',
+          Text(
+            s.feedbackDesc,
             style: TextStyle(
-              color: Color(0xFF525B56),
+              color: t.textSecondary,
               fontSize: 14,
               height: 1.5,
             ),
@@ -602,13 +713,13 @@ class _LandingPageState extends State<LandingPage> {
           OutlinedButton.icon(
             onPressed: () => _openUrl(_issuesUrl),
             icon: const Icon(Icons.bug_report_outlined, size: 18),
-            label: const Text(
-              'Abrir Issue no GitHub',
-              style: TextStyle(fontWeight: FontWeight.w700),
+            label: Text(
+              s.openIssue,
+              style: const TextStyle(fontWeight: FontWeight.w700),
             ),
             style: OutlinedButton.styleFrom(
-              foregroundColor: const Color(0xFF1F2421),
-              side: const BorderSide(color: Color(0xFFD8D0C5)),
+              foregroundColor: t.textPrimary,
+              side: BorderSide(color: t.border),
               padding: const EdgeInsets.symmetric(
                 horizontal: 16,
                 vertical: 13,
@@ -623,11 +734,12 @@ class _LandingPageState extends State<LandingPage> {
     );
 
     final supportCard = EditorialCard(
+      theme: t,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
-            'APOIE O PROJETO',
+            'APOIE / SUPPORT',
             style: TextStyle(
               color: Color(0xFFD93829),
               fontSize: 11,
@@ -636,19 +748,19 @@ class _LandingPageState extends State<LandingPage> {
             ),
           ),
           const SizedBox(height: 8),
-          const Text(
-            'Apoie o desenvolvimento',
+          Text(
+            s.supportTitle,
             style: TextStyle(
-              color: Color(0xFF1F2421),
+              color: t.textPrimary,
               fontSize: 18,
               fontWeight: FontWeight.w800,
             ),
           ),
           const SizedBox(height: 10),
-          const Text(
-            'O Fruit Focus é gratuito e código aberto (MIT). Se ele te ajuda no dia a dia, você pode apoiar o desenvolvimento:',
+          Text(
+            s.supportDesc,
             style: TextStyle(
-              color: Color(0xFF525B56),
+              color: t.textSecondary,
               fontSize: 14,
               height: 1.5,
             ),
@@ -657,29 +769,29 @@ class _LandingPageState extends State<LandingPage> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             decoration: BoxDecoration(
-              color: const Color(0xFFF3EFEA),
+              color: t.inputBg,
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: const Color(0xFFE8E2D9)),
+              border: Border.all(color: t.border),
             ),
             child: Row(
               children: [
-                const Expanded(
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Chave Pix',
+                        s.pixLabel,
                         style: TextStyle(
-                          color: Color(0xFF525B56),
+                          color: t.textSecondary,
                           fontSize: 11,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
-                      SizedBox(height: 2),
+                      const SizedBox(height: 2),
                       SelectableText(
                         _pixKey,
                         style: TextStyle(
-                          color: Color(0xFF1F2421),
+                          color: t.textPrimary,
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
                         ),
@@ -688,10 +800,10 @@ class _LandingPageState extends State<LandingPage> {
                   ),
                 ),
                 TextButton(
-                  onPressed: () => _copyText(_pixKey, 'Chave Pix copiada!'),
-                  child: const Text(
-                    'Copiar',
-                    style: TextStyle(
+                  onPressed: () => _copyText(_pixKey, s.pixCopied),
+                  child: Text(
+                    s.copyWord,
+                    style: const TextStyle(
                       color: Color(0xFFD93829),
                       fontWeight: FontWeight.w700,
                     ),
@@ -720,8 +832,8 @@ class _LandingPageState extends State<LandingPage> {
               OutlinedButton(
                 onPressed: () => _openUrl(_sponsorsUrl),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: const Color(0xFF1F2421),
-                  side: const BorderSide(color: Color(0xFFD8D0C5)),
+                  foregroundColor: t.textPrimary,
+                  side: BorderSide(color: t.border),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10),
                   ),
@@ -735,10 +847,10 @@ class _LandingPageState extends State<LandingPage> {
                   size: 17,
                   color: Color(0xFFEF6C00),
                 ),
-                label: const Text('Estrela no GitHub'),
+                label: Text(s.starGithub),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: const Color(0xFF1F2421),
-                  side: const BorderSide(color: Color(0xFFD8D0C5)),
+                  foregroundColor: t.textPrimary,
+                  side: BorderSide(color: t.border),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10),
                   ),
@@ -771,8 +883,9 @@ class _LandingPageState extends State<LandingPage> {
     );
   }
 
-  Widget _buildFooter() {
+  Widget _buildFooter(AppStrings s, AppThemeColors t) {
     return EditorialCard(
+      theme: t,
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
       child: Wrap(
         alignment: WrapAlignment.spaceBetween,
@@ -780,18 +893,18 @@ class _LandingPageState extends State<LandingPage> {
         spacing: 12,
         runSpacing: 8,
         children: [
-          Row(
-            mainAxisSize: MainAxisSize.min,
+          Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              const Text(
-                'Fruit Focus • Feito com Flutter para Linux • ',
-                style: TextStyle(color: Color(0xFF525B56), fontSize: 13),
+              Text(
+                s.footerMadeWith,
+                style: TextStyle(color: t.textSecondary, fontSize: 13),
               ),
               InkWell(
                 onTap: () => _openUrl(_repoUrl),
-                child: const Text(
-                  'Repositório no GitHub',
-                  style: TextStyle(
+                child: Text(
+                  s.footerRepo,
+                  style: const TextStyle(
                     color: Color(0xFFD93829),
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
@@ -804,14 +917,14 @@ class _LandingPageState extends State<LandingPage> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             decoration: BoxDecoration(
-              color: const Color(0xFFF3EFEA),
+              color: t.inputBg,
               borderRadius: BorderRadius.circular(999),
-              border: Border.all(color: const Color(0xFFE8E2D9)),
+              border: Border.all(color: t.border),
             ),
-            child: const Text(
-              'Licença MIT',
+            child: Text(
+              s.footerLicense,
               style: TextStyle(
-                color: Color(0xFF1F2421),
+                color: t.textPrimary,
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
               ),
@@ -823,10 +936,73 @@ class _LandingPageState extends State<LandingPage> {
   }
 }
 
+class _LanguageToggle extends StatelessWidget {
+  const _LanguageToggle({
+    required this.locale,
+    required this.theme,
+    required this.onSelect,
+  });
+
+  final AppLocale locale;
+  final AppThemeColors theme;
+  final ValueChanged<AppLocale> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(2),
+      decoration: BoxDecoration(
+        color: theme.inputBg,
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: theme.border),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: AppLocale.values.map((item) {
+          final isSelected = item == locale;
+          return GestureDetector(
+            onTap: () => onSelect(item),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+              decoration: BoxDecoration(
+                color: isSelected
+                    ? (theme.isDark ? const Color(0xFF2B2E3B) : Colors.white)
+                    : Colors.transparent,
+                borderRadius: BorderRadius.circular(999),
+                boxShadow: isSelected
+                    ? [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.06),
+                          blurRadius: 4,
+                        ),
+                      ]
+                    : null,
+              ),
+              child: Text(
+                item.shortLabel,
+                style: TextStyle(
+                  color: isSelected ? theme.textPrimary : theme.textSecondary,
+                  fontSize: 11.5,
+                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                ),
+              ),
+            ),
+          );
+        }).toList(),
+      ),
+    );
+  }
+}
+
 class _HeaderLink extends StatelessWidget {
-  const _HeaderLink({required this.label, required this.onTap});
+  const _HeaderLink({
+    required this.label,
+    required this.theme,
+    required this.onTap,
+  });
 
   final String label;
+  final AppThemeColors theme;
   final VoidCallback onTap;
 
   @override
@@ -834,7 +1010,7 @@ class _HeaderLink extends StatelessWidget {
     return TextButton(
       onPressed: onTap,
       style: TextButton.styleFrom(
-        foregroundColor: const Color(0xFF525B56),
+        foregroundColor: theme.textSecondary,
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       ),
       child: Text(
@@ -850,11 +1026,13 @@ class _SectionHeading extends StatelessWidget {
     required this.eyebrow,
     required this.title,
     required this.subtitle,
+    required this.theme,
   });
 
   final String eyebrow;
   final String title;
   final String subtitle;
+  final AppThemeColors theme;
 
   @override
   Widget build(BuildContext context) {
@@ -863,8 +1041,10 @@ class _SectionHeading extends StatelessWidget {
       children: [
         Text(
           eyebrow,
-          style: const TextStyle(
-            color: Color(0xFF2E7D32),
+          style: TextStyle(
+            color: theme.isDark
+                ? const Color(0xFF81C784)
+                : const Color(0xFF2E7D32),
             fontSize: 11.5,
             fontWeight: FontWeight.w700,
             letterSpacing: 1.1,
@@ -873,8 +1053,8 @@ class _SectionHeading extends StatelessWidget {
         const SizedBox(height: 6),
         Text(
           title,
-          style: const TextStyle(
-            color: Color(0xFF1F2421),
+          style: TextStyle(
+            color: theme.textPrimary,
             fontSize: 25,
             fontWeight: FontWeight.w800,
             letterSpacing: -0.3,
@@ -883,8 +1063,8 @@ class _SectionHeading extends StatelessWidget {
         const SizedBox(height: 6),
         Text(
           subtitle,
-          style: const TextStyle(
-            color: Color(0xFF525B56),
+          style: TextStyle(
+            color: theme.textSecondary,
             fontSize: 14.5,
             height: 1.5,
           ),
@@ -900,6 +1080,8 @@ class _InstallCard extends StatelessWidget {
     required this.badgeColor,
     required this.title,
     required this.command,
+    required this.copyLabel,
+    required this.theme,
     required this.onCopy,
   });
 
@@ -907,18 +1089,21 @@ class _InstallCard extends StatelessWidget {
   final Color badgeColor;
   final String title;
   final String command;
+  final String copyLabel;
+  final AppThemeColors theme;
   final VoidCallback onCopy;
 
   @override
   Widget build(BuildContext context) {
     return EditorialCard(
+      theme: theme,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
             decoration: BoxDecoration(
-              color: badgeColor.withValues(alpha: 0.12),
+              color: badgeColor.withValues(alpha: 0.14),
               borderRadius: BorderRadius.circular(999),
             ),
             child: Text(
@@ -933,8 +1118,8 @@ class _InstallCard extends StatelessWidget {
           const SizedBox(height: 10),
           Text(
             title,
-            style: const TextStyle(
-              color: Color(0xFF1F2421),
+            style: TextStyle(
+              color: theme.textPrimary,
               fontSize: 16,
               fontWeight: FontWeight.w700,
             ),
@@ -944,14 +1129,14 @@ class _InstallCard extends StatelessWidget {
             width: double.infinity,
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: const Color(0xFFF3EFEA),
+              color: theme.inputBg,
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: const Color(0xFFE8E2D9)),
+              border: Border.all(color: theme.border),
             ),
             child: SelectableText(
               command,
-              style: const TextStyle(
-                color: Color(0xFF1F2421),
+              style: TextStyle(
+                color: theme.textPrimary,
                 fontSize: 12,
                 height: 1.45,
                 fontFamily: 'monospace',
@@ -964,13 +1149,16 @@ class _InstallCard extends StatelessWidget {
             child: OutlinedButton.icon(
               onPressed: onCopy,
               icon: const Icon(Icons.copy_rounded, size: 15),
-              label: const Text(
-                'Copiar comando',
-                style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700),
+              label: Text(
+                copyLabel,
+                style: const TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
               style: OutlinedButton.styleFrom(
-                foregroundColor: const Color(0xFF1F2421),
-                side: const BorderSide(color: Color(0xFFD8D0C5)),
+                foregroundColor: theme.textPrimary,
+                side: BorderSide(color: theme.border),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(9),
                 ),

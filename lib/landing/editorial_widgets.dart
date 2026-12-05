@@ -2,18 +2,22 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/app_strings.dart';
 import '../models/fruit_type.dart';
+import '../theme/app_theme.dart';
 import '../widgets/sliced_fruit_painter.dart';
 
-/// Clean white editorial paper card with delicate border and soft diffuse shadow.
+/// Clean editorial card that adapts to Light and Dark themes.
 class EditorialCard extends StatelessWidget {
   const EditorialCard({
     super.key,
     required this.child,
+    this.theme = AppThemeColors.light,
     this.padding = const EdgeInsets.all(24),
   });
 
   final Widget child;
+  final AppThemeColors theme;
   final EdgeInsetsGeometry padding;
 
   @override
@@ -21,15 +25,15 @@ class EditorialCard extends StatelessWidget {
     return Container(
       padding: padding,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: theme.isDark ? theme.cardBg : Colors.white,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: const Color(0xFFE8E2D9),
+          color: theme.border,
           width: 1,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
+            color: Colors.black.withValues(alpha: theme.isDark ? 0.22 : 0.04),
             blurRadius: 18,
             offset: const Offset(0, 6),
           ),
@@ -46,10 +50,14 @@ class InteractiveWidgetPreview extends StatefulWidget {
   const InteractiveWidgetPreview({
     super.key,
     required this.fruit,
+    required this.locale,
+    required this.theme,
     required this.onCycleFruit,
   });
 
   final FruitType fruit;
+  final AppLocale locale;
+  final AppThemeColors theme;
   final VoidCallback onCycleFruit;
 
   @override
@@ -96,45 +104,50 @@ class _InteractiveWidgetPreviewState extends State<InteractiveWidgetPreview>
   @override
   Widget build(BuildContext context) {
     final progress = _secondsRemaining / (25 * 60);
+    final s = AppStrings(widget.locale);
+    final t = widget.theme;
 
     return EditorialCard(
+      theme: t,
       padding: const EdgeInsets.all(14),
       child: Container(
         decoration: BoxDecoration(
-          color: const Color(0xFFF3EFEA),
+          color: t.inputBg,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: const Color(0xFFE8E2D9)),
+          border: Border.all(color: t.border),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // Subtle simulated desktop bar.
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              decoration: const BoxDecoration(
-                color: Color(0xFFECE6DD),
-                borderRadius: BorderRadius.vertical(top: Radius.circular(11)),
+              decoration: BoxDecoration(
+                color: t.isDark
+                    ? const Color(0xFF14151B)
+                    : const Color(0xFFECE6DD),
+                borderRadius:
+                    const BorderRadius.vertical(top: Radius.circular(11)),
                 border: Border(
-                  bottom: BorderSide(color: Color(0xFFE0D8CC)),
+                  bottom: BorderSide(color: t.border),
                 ),
               ),
-              child: const Row(
+              child: Row(
                 children: [
-                  _WindowDot(color: Color(0xFFD93829)),
-                  SizedBox(width: 6),
-                  _WindowDot(color: Color(0xFFEF6C00)),
-                  SizedBox(width: 6),
-                  _WindowDot(color: Color(0xFF2E7D32)),
-                  SizedBox(width: 10),
+                  const _WindowDot(color: Color(0xFFD93829)),
+                  const SizedBox(width: 6),
+                  const _WindowDot(color: Color(0xFFEF6C00)),
+                  const SizedBox(width: 6),
+                  const _WindowDot(color: Color(0xFF2E7D32)),
+                  const SizedBox(width: 10),
                   Flexible(
                     child: Align(
                       alignment: Alignment.centerRight,
                       child: Text(
-                        'Desktop Linux • Widget Flutuante',
+                        s.previewTopbar,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          color: Color(0xFF525B56),
+                          color: t.textSecondary,
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
                         ),
@@ -185,16 +198,17 @@ class _InteractiveWidgetPreviewState extends State<InteractiveWidgetPreview>
                                   vertical: 6,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xCC1F2421),
+                                  color: t.hoverBadgeBg,
                                   borderRadius: BorderRadius.circular(14),
+                                  border: Border.all(color: t.border),
                                 ),
                                 child: Text(
                                   _formattedTime,
-                                  style: const TextStyle(
-                                    color: Colors.white,
+                                  style: TextStyle(
+                                    color: t.hoverBadgeText,
                                     fontSize: 24,
                                     fontWeight: FontWeight.w800,
-                                    fontFeatures: [
+                                    fontFeatures: const [
                                       FontFeature.tabularFigures(),
                                     ],
                                   ),
@@ -212,16 +226,17 @@ class _InteractiveWidgetPreviewState extends State<InteractiveWidgetPreview>
                         vertical: 5,
                       ),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF1F2421),
+                        color: t.pillBg,
                         borderRadius: BorderRadius.circular(999),
+                        border: Border.all(color: t.border),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
-                            widget.fruit.defaultCategory,
-                            style: const TextStyle(
-                              color: Colors.white,
+                            widget.fruit.defaultCategoryFor(widget.locale),
+                            style: TextStyle(
+                              color: t.pillText,
                               fontSize: 11.5,
                               fontWeight: FontWeight.w600,
                             ),
@@ -236,7 +251,7 @@ class _InteractiveWidgetPreviewState extends State<InteractiveWidgetPreview>
                                 shape: BoxShape.circle,
                                 color: i < 2
                                     ? widget.fruit.accentColor
-                                    : Colors.white30,
+                                    : t.textSecondary.withValues(alpha: 0.35),
                               ),
                             );
                           }),
@@ -248,13 +263,13 @@ class _InteractiveWidgetPreviewState extends State<InteractiveWidgetPreview>
               ),
             ),
             const SizedBox(height: 18),
-            const Padding(
-              padding: EdgeInsets.fromLTRB(16, 0, 16, 16),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
               child: Text(
-                'Passe o mouse para ver o relógio • Clique para trocar de fruta',
+                s.previewHint,
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: Color(0xFF525B56),
+                  color: t.textSecondary,
                   fontSize: 12,
                 ),
               ),

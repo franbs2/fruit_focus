@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/app_strings.dart';
 import '../models/focus_record.dart';
 import '../models/fruit_type.dart';
 import '../models/session_type.dart';
@@ -39,6 +40,8 @@ class PomodoroProvider extends ChangeNotifier {
   bool _autoStartFocus = false;
   bool _isMuted = false;
   WidgetSize _widgetSize = WidgetSize.medium;
+  AppLocale _locale = AppLocale.pt;
+  bool _isDarkMode = true;
   String _taskName = '';
 
   SessionType _sessionType = SessionType.focus;
@@ -65,6 +68,10 @@ class PomodoroProvider extends ChangeNotifier {
   bool get isMuted => _isMuted;
   bool get soundEnabled => !_isMuted;
   WidgetSize get widgetSize => _widgetSize;
+  AppLocale get locale => _locale;
+  String get localeCode => _locale.code;
+  bool get isDarkMode => _isDarkMode;
+  AppStrings get strings => AppStrings(_locale);
   String get taskName => _taskName;
 
   SessionType get sessionType => _sessionType;
@@ -78,7 +85,7 @@ class PomodoroProvider extends ChangeNotifier {
   double get progress =>
       _totalMillis > 0 ? (_remainingMillis / _totalMillis).clamp(0.0, 1.0) : 0.0;
 
-  String categoryFor(FruitType fruit) => _stats.categoryFor(fruit);
+  String categoryFor(FruitType fruit) => _stats.categoryFor(fruit, _locale);
 
   Future<void> init() async {
     final loaded = await _statsService.load();
@@ -94,6 +101,8 @@ class PomodoroProvider extends ChangeNotifier {
     _autoStartFocus = loaded.autoStartFocus;
     _isMuted = !loaded.soundEnabled;
     _widgetSize = loaded.widgetSize;
+    _locale = loaded.locale;
+    _isDarkMode = loaded.isDarkMode;
     _taskName = loaded.lastTaskName;
     _totalMillis = _selectedMinutes * 60 * 1000;
     _remainingMillis = _totalMillis;
@@ -158,6 +167,26 @@ class PomodoroProvider extends ChangeNotifier {
     _savePreferences();
   }
 
+  void toggleLocale() {
+    setLocale(_locale == AppLocale.pt ? AppLocale.en : AppLocale.pt);
+  }
+
+  void setLocale(AppLocale next) {
+    if (_locale == next) return;
+    _locale = next;
+    notifyListeners();
+    _savePreferences();
+  }
+
+  void setDarkMode(bool value) {
+    if (_isDarkMode == value) return;
+    _isDarkMode = value;
+    notifyListeners();
+    _savePreferences();
+  }
+
+  void toggleDarkMode() => setDarkMode(!_isDarkMode);
+
   Future<void> editFruitCategory(FruitType fruit, String newCategory) async {
     await _statsService.saveFruitCategory(fruit, newCategory);
     final updated = await _statsService.load();
@@ -185,6 +214,8 @@ class PomodoroProvider extends ChangeNotifier {
       autoStartFocus: _autoStartFocus,
       soundEnabled: !_isMuted,
       widgetSize: _widgetSize,
+      locale: _locale,
+      isDarkMode: _isDarkMode,
     );
   }
 
@@ -309,6 +340,7 @@ class PomodoroProvider extends ChangeNotifier {
         durationMinutes: completedDuration,
         taskName: _taskName,
         soundEnabled: !_isMuted,
+        locale: _locale,
       ),
     );
 
@@ -317,7 +349,7 @@ class PomodoroProvider extends ChangeNotifier {
         durationMinutes: _selectedMinutes,
         taskName: _taskName,
         fruit: _selectedFruit,
-        category: _stats.categoryFor(_selectedFruit),
+        category: categoryFor(_selectedFruit),
       );
       if (_disposed) return;
 

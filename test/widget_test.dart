@@ -6,8 +6,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:pomodoro_tomate/l10n/app_strings.dart';
+import 'package:pomodoro_tomate/landing/landing_page.dart';
 import 'package:pomodoro_tomate/main.dart';
-import 'package:pomodoro_tomate/main_web.dart';
 import 'package:pomodoro_tomate/models/focus_record.dart';
 import 'package:pomodoro_tomate/models/fruit_type.dart';
 import 'package:pomodoro_tomate/models/session_type.dart';
@@ -77,6 +78,7 @@ class FakeNotificationService extends NotificationService {
     required int durationMinutes,
     required String taskName,
     required bool soundEnabled,
+    AppLocale locale = AppLocale.pt,
   }) async {}
 }
 
@@ -302,7 +304,11 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const FruitFocusWebApp());
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: LandingPage(initialLocale: AppLocale.pt),
+      ),
+    );
     await tester.pump();
 
     expect(
@@ -311,5 +317,40 @@ void main() {
     );
     expect(find.text('Escolha o sabor do seu foco'), findsOneWidget);
     expect(find.text('Como Instalar no Linux'), findsOneWidget);
+
+    await tester.tap(find.text('EN'));
+    await tester.pump();
+    expect(find.text('Pick the flavor of your focus'), findsOneWidget);
+    expect(find.text('How to Install on Linux'), findsOneWidget);
+
+    // Toggle dark mode on LandingPage.
+    await tester.tap(find.byIcon(Icons.dark_mode_outlined));
+    await tester.pump();
+    expect(find.byIcon(Icons.light_mode_outlined), findsOneWidget);
+  });
+
+  testWidgets('ConfigScreen switches between Claro/Escuro and PT/EN',
+      (tester) async {
+    tester.view.physicalSize = const Size(420, 745);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      FruitFocusApp(
+        windowService: FakeWindowService(),
+        statsService: StatsService(),
+        notificationService: const FakeNotificationService(),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text('Iniciar Foco'), findsOneWidget);
+    await tester.tap(find.text('Claro'));
+    await tester.tap(find.text('EN'));
+    await tester.pump();
+
+    expect(find.text('Start Focus'), findsOneWidget);
+    expect(find.text('Light'), findsOneWidget);
   });
 }

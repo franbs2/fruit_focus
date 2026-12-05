@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import '../l10n/app_strings.dart';
 import '../models/session_type.dart';
 
 /// Handles native Linux desktop notifications (`notify-send`) and soft
@@ -12,15 +13,16 @@ class NotificationService {
     required int durationMinutes,
     required String taskName,
     required bool soundEnabled,
+    AppLocale locale = AppLocale.pt,
   }) async {
+    final s = AppStrings(locale);
     final isFocus = completedPhase == SessionType.focus;
     final trimmedTask = taskName.trim();
-    final taskLabel = trimmedTask.isEmpty ? 'Foco sem título' : trimmedTask;
+    final taskLabel = trimmedTask.isEmpty ? s.untitledFocus : trimmedTask;
 
-    final title = isFocus ? 'Foco concluído! 🍅' : 'Pausa encerrada! ⚡';
-    final message = isFocus
-        ? 'Hora da pausa! Você completou $durationMinutes minutos em $taskLabel.'
-        : 'Pronto para o próximo ciclo de foco.';
+    final title = isFocus ? s.focusDoneTitle : s.breakDoneTitle;
+    final message =
+        isFocus ? s.focusDoneBody(durationMinutes, taskLabel) : s.breakDoneBody;
 
     await _sendDesktopNotification(title, message);
     if (soundEnabled) {

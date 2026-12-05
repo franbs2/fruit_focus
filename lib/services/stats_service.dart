@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../l10n/app_strings.dart';
 import '../models/focus_record.dart';
 import '../models/fruit_type.dart';
 import '../models/widget_size.dart';
@@ -21,6 +22,8 @@ class PomodoroStats {
     this.autoStartFocus = false,
     this.soundEnabled = true,
     this.widgetSize = WidgetSize.medium,
+    this.locale = AppLocale.pt,
+    this.isDarkMode = true,
     this.fruitCategories = const {},
     this.focusHistory = const [],
   });
@@ -37,15 +40,17 @@ class PomodoroStats {
   final bool autoStartFocus;
   final bool soundEnabled;
   final WidgetSize widgetSize;
+  final AppLocale locale;
+  final bool isDarkMode;
   final Map<String, String> fruitCategories;
   final List<FocusRecord> focusHistory;
 
-  String categoryFor(FruitType fruit) {
+  String categoryFor(FruitType fruit, [AppLocale? targetLocale]) {
     final custom = fruitCategories[fruit.id];
     if (custom != null && custom.trim().isNotEmpty) {
       return custom.trim();
     }
-    return fruit.defaultCategory;
+    return fruit.defaultCategoryFor(targetLocale ?? locale);
   }
 
   PomodoroStats copyWith({
@@ -61,6 +66,8 @@ class PomodoroStats {
     bool? autoStartFocus,
     bool? soundEnabled,
     WidgetSize? widgetSize,
+    AppLocale? locale,
+    bool? isDarkMode,
     Map<String, String>? fruitCategories,
     List<FocusRecord>? focusHistory,
   }) {
@@ -79,6 +86,8 @@ class PomodoroStats {
       autoStartFocus: autoStartFocus ?? this.autoStartFocus,
       soundEnabled: soundEnabled ?? this.soundEnabled,
       widgetSize: widgetSize ?? this.widgetSize,
+      locale: locale ?? this.locale,
+      isDarkMode: isDarkMode ?? this.isDarkMode,
       fruitCategories: fruitCategories ?? this.fruitCategories,
       focusHistory: focusHistory ?? this.focusHistory,
     );
@@ -99,6 +108,8 @@ class StatsService {
   static const _keyAutoStartFocus = 'auto_start_focus';
   static const _keySoundEnabled = 'sound_enabled';
   static const _keyWidgetSize = 'widget_size';
+  static const _keyLocale = 'app_locale';
+  static const _keyDarkMode = 'app_dark_mode';
   static const _keyFruitCategories = 'fruit_categories';
   static const _keyFocusHistory = 'focus_history';
 
@@ -117,6 +128,8 @@ class StatsService {
       autoStartFocus: prefs.getBool(_keyAutoStartFocus) ?? false,
       soundEnabled: prefs.getBool(_keySoundEnabled) ?? true,
       widgetSize: WidgetSize.fromId(prefs.getString(_keyWidgetSize)),
+      locale: AppLocale.fromCode(prefs.getString(_keyLocale)),
+      isDarkMode: prefs.getBool(_keyDarkMode) ?? true,
       fruitCategories: _decodeCategories(prefs.getString(_keyFruitCategories)),
       focusHistory: _decodeHistory(prefs.getString(_keyFocusHistory)),
     );
@@ -214,6 +227,8 @@ class StatsService {
     bool? autoStartFocus,
     bool? soundEnabled,
     WidgetSize? widgetSize,
+    AppLocale? locale,
+    bool? isDarkMode,
   }) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_keyLastTaskName, taskName);
@@ -239,6 +254,12 @@ class StatsService {
     }
     if (widgetSize != null) {
       await prefs.setString(_keyWidgetSize, widgetSize.id);
+    }
+    if (locale != null) {
+      await prefs.setString(_keyLocale, locale.code);
+    }
+    if (isDarkMode != null) {
+      await prefs.setBool(_keyDarkMode, isDarkMode);
     }
   }
 }
