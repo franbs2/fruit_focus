@@ -12,8 +12,7 @@
 
 > **Fruit Focus** is a lightweight, 100% offline **Pomodoro timer** for **Linux Desktop** built with Flutter. It floats discreetly over any window with true GTK/X11 transparency, hides the clock until you hover, and stores all your focus history locally.
 
-<!-- Replace with your screenshot or GIF once captured -->
-<!-- ![Fruit Focus Linux Desktop Preview](docs/preview.gif) -->
+![Fruit Focus](web/og-banner.png)
 
 ---
 
@@ -100,3 +99,7 @@ O **Fruit Focus** é um timer Pomodoro leve e 100% offline para **Linux Desktop*
 - **Instalar `.deb`:** `curl -L -o fruit-focus-amd64.deb https://github.com/franbs2/fruit_focus/releases/latest/download/fruit-focus-amd64.deb && sudo apt install -y ./fruit-focus-amd64.deb`
 
 </details>
+
+---
+
+![Fruit Focus Footer](web/footer-fruits.png)

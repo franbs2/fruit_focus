@@ -6,6 +6,8 @@
 
 Um timer **Pomodoro** desktop para **Linux**, minimalista e 100% offline, com widget flutuante transparente (*always on top*) e frutas cortadas desenhadas vetorialmente em Flutter (`CustomPainter`).
 
+![Fruit Focus](web/og-banner.png)
+
 ---
 
 ## ✨ Funcionalidades
@@ -106,3 +108,7 @@ franciellensousaaraujo@gmail.com
 ```
 
 Qualquer contribuição, estrela no repositório ou sugestão de melhoria já ajuda muito! 💚
+
+---
+
+![Fruit Focus Footer](web/footer-fruits.png)
