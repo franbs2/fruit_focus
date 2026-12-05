@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:pomodoro_tomate/main.dart';
+import 'package:pomodoro_tomate/main_web.dart';
 import 'package:pomodoro_tomate/models/focus_record.dart';
 import 'package:pomodoro_tomate/models/fruit_type.dart';
 import 'package:pomodoro_tomate/models/session_type.dart';
@@ -292,5 +293,23 @@ void main() {
       );
       await tester.pump();
     }
+  });
+
+  testWidgets('FruitFocusWebApp renders LandingPage with interactive fruit preview',
+      (tester) async {
+    tester.view.physicalSize = const Size(1280, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const FruitFocusWebApp());
+    await tester.pump();
+
+    expect(
+      find.text('Um timer Pomodoro leve, visual e sem distrações para o seu desktop Linux.'),
+      findsOneWidget,
+    );
+    expect(find.text('Escolha o sabor do seu foco'), findsOneWidget);
+    expect(find.text('Como Instalar no Linux'), findsOneWidget);
   });
 }
