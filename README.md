@@ -20,7 +20,7 @@
 
 - **100% Transparent Floating Window:** Uses native Linux GDK RGBA visual transparency — zero black borders or heavy window frames. Drag it anywhere on your screen in **S / M / L** sizes (`130px`, `190px`, `250px`).
 - **Hover-Only Clock (Zero Visual Clutter):** While focusing, only the gently spinning sliced fruit and its outer progress ring are visible. Hover over the fruit (`MouseRegion`) to smoothly reveal the `MM:SS` countdown and pause/skip/cancel controls.
-- **12 Custom-Painted Sliced Fruits with Editable Labels:** Choose between **Tomato, Orange, Strawberry, Kiwi, Lime, Watermelon, Dragon Fruit, Starfruit, Passion Fruit, Pineapple, Fig, and Cucumber** — each with a matching progress ring and customizable task category (*Study*, *Work*, *Projects*, *Reading*, etc.).
+- **24 Custom-Painted Sliced Fruits with Editable Labels:** Choose between **Tomato, Orange, Strawberry, Kiwi, Lime, Watermelon, Dragon Fruit, Starfruit, Passion Fruit, Pineapple, Fig, Cucumber, Avocado, Apple, Coconut, Grapefruit, Guava, Banana, Açaí, Cupuaçu, Guaraná, Cacao, Peach Palm, and Bacuri** — each with a matching progress ring and customizable task category (*Study*, *Work*, *Projects*, *Reading*, etc.).
 - **Complete Focus & Break Cycles:** Independent timers for **Focus**, **Short Break**, and **Long Break**, cycle indicator dots, auto-start breaks, and a subtle visual pulse during the final 10 seconds.
 - **Light & Dark Themes + Bilingual UI (EN / PT):** Switch seamlessly between Light and Dark palettes and English or Portuguese directly inside the app.
 - **100% Local & Private:** No account, no cloud, no telemetry. Summary cards, category distribution bar, and completed task history are persisted locally via `SharedPreferences`.
@@ -92,7 +92,7 @@ franciellensousaaraujo@gmail.com
 <details>
 <summary>🇧🇷 Resumo em Português (ou leia o <a href="README.pt-BR.md">README.pt-BR.md completo</a>)</summary>
 
-O **Fruit Focus** é um timer Pomodoro leve e 100% offline para **Linux Desktop**, com widget flutuante transparente (*always on top*), 12 frutas cortadas desenhadas em `CustomPainter`, relógio revelado apenas no hover, ciclos de pausa curta/longa, temas Claro e Escuro, suporte a PT/EN e estatísticas locais.
+O **Fruit Focus** é um timer Pomodoro leve e 100% offline para **Linux Desktop**, com widget flutuante transparente (*always on top*), 24 frutas cortadas desenhadas em `CustomPainter`, relógio revelado apenas no hover, ciclos de pausa curta/longa, temas Claro e Escuro, suporte a PT/EN e estatísticas locais.
 
 - **Página Oficial:** https://franbs2.github.io/fruit_focus/
 - **Instalar AppImage:** `curl -L -o FruitFocus-x86_64.AppImage https://github.com/franbs2/fruit_focus/releases/latest/download/FruitFocus-x86_64.AppImage && chmod +x FruitFocus-x86_64.AppImage && ./FruitFocus-x86_64.AppImage`

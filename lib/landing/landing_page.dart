@@ -401,8 +401,8 @@ class _LandingPageState extends State<LandingPage> {
         LayoutBuilder(
           builder: (context, constraints) {
             final width = constraints.maxWidth;
-            final columns = width > 780 ? 4 : (width > 520 ? 3 : 2);
-            const spacing = 14.0;
+            final columns = width > 760 ? 6 : 3;
+            const spacing = 12.0;
             final cardWidth = (width - spacing * (columns - 1)) / columns;
 
             return Wrap(

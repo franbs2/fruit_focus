@@ -32,7 +32,11 @@ class AppStrings {
   // --- Shared / App Top Bar ---
   String get appTitle => 'Fruit Focus';
   String get tabTimer => 'Timer';
+  String get tabFruits => isEn ? 'Fruits' : 'Frutas';
   String get tabStats => isEn ? 'Stats' : 'Estatísticas';
+  String get activeFruitLabel => isEn ? 'Active fruit' : 'Fruta ativa';
+  String get fruitCategoryLabel =>
+      isEn ? 'Task / category for this fruit' : 'Tarefa / categoria desta fruta';
   String get closeTooltip => isEn ? 'Close' : 'Fechar';
   String get soundOnTooltip => isEn ? 'Sound on' : 'Som ativado';
   String get soundOffTooltip => isEn ? 'Sound muted' : 'Som mudo';

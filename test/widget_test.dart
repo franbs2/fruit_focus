@@ -88,9 +88,9 @@ void main() {
   });
 
   testWidgets(
-      'Selects fruit, widget size, toggles mute, transitions without flicker, shows hover timer, and cancels',
+      'Selects fruit in Frutas tab, configures Timer, transitions without flicker, shows hover timer, and cancels',
       (tester) async {
-    tester.view.physicalSize = const Size(420, 745);
+    tester.view.physicalSize = const Size(460, 520);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -106,18 +106,24 @@ void main() {
     await tester.pump();
 
     expect(find.byType(ConfigScreen), findsOneWidget);
-    expect(find.text('Estudos'), findsOneWidget);
-    expect(find.text('Melancia'), findsOneWidget);
-    expect(find.text('Figo'), findsOneWidget);
-    expect(find.text('Pepino'), findsOneWidget);
 
     await tester.tap(find.byIcon(Icons.volume_up_rounded));
     await tester.pump();
     expect(find.byIcon(Icons.volume_off_rounded), findsOneWidget);
 
+    // Switch to the dedicated Frutas tab (6x4 grid for 24 fruits).
+    await tester.tap(find.text('Frutas'));
+    await tester.pump();
+    expect(find.text('Abacate'), findsOneWidget);
+    expect(find.text('Banana'), findsOneWidget);
+
     await tester.tap(find.text('Kiwi'));
     await tester.pump();
-    expect(find.text('Leitura'), findsOneWidget);
+    expect(find.text('Fruta ativa: Kiwi'), findsOneWidget);
+
+    // Switch back to Timer tab to configure duration, size, and start.
+    await tester.tap(find.text('Timer'));
+    await tester.pump();
 
     await tester.tap(find.text('G'));
     await tester.enterText(find.byType(TextField), 'Revisar PR');
@@ -172,7 +178,7 @@ void main() {
   testWidgets(
       'StatsTab shows category distribution bar, history, and clears cleanly via Provider',
       (tester) async {
-    tester.view.physicalSize = const Size(420, 745);
+    tester.view.physicalSize = const Size(460, 520);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -231,7 +237,6 @@ void main() {
     final first = provider.startFocus();
     expect(provider.isTransitioning, isTrue);
 
-    // Concurrent call should be ignored while transitioning.
     await provider.startFocus();
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
@@ -274,9 +279,9 @@ void main() {
     expect(find.byType(FloatingWidgetScreen), findsOneWidget);
   });
 
-  testWidgets('All 12 FruitType values render cleanly with SlicedFruitPainter',
+  testWidgets('All 24 FruitType values render cleanly with SlicedFruitPainter',
       (tester) async {
-    expect(FruitType.values.length, 12);
+    expect(FruitType.values.length, 24);
     for (final fruit in FruitType.values) {
       await tester.pumpWidget(
         MaterialApp(
@@ -323,7 +328,6 @@ void main() {
     expect(find.text('Pick the flavor of your focus'), findsOneWidget);
     expect(find.text('How to Install on Linux'), findsOneWidget);
 
-    // Toggle dark mode on LandingPage.
     await tester.tap(find.byIcon(Icons.dark_mode_outlined));
     await tester.pump();
     expect(find.byIcon(Icons.light_mode_outlined), findsOneWidget);
@@ -331,7 +335,7 @@ void main() {
 
   testWidgets('ConfigScreen switches between Claro/Escuro and PT/EN',
       (tester) async {
-    tester.view.physicalSize = const Size(420, 745);
+    tester.view.physicalSize = const Size(460, 520);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);

@@ -12,8 +12,8 @@ Um timer **Pomodoro** desktop para **Linux**, minimalista e 100% offline, com wi
 
 ## ✨ Funcionalidades
 
-- **12 Frutas Cortadas em `CustomPainter`:**
-  Tomate, Laranja, Morango, Kiwi, Limão, Melancia, Pitaia, Carambola, Maracujá, Abacaxi, Figo e Pepino — cada uma com anel de progresso harmônico e categoria própria editável.
+- **24 Frutas Cortadas em `CustomPainter`:**
+  Tomate, Laranja, Morango, Kiwi, Limão, Melancia, Pitaia, Carambola, Maracujá, Abacaxi, Figo, Pepino, Abacate, Maçã, Coco, Toranja, Goiaba, Banana, Açaí, Cupuaçu, Guaraná, Cacau, Pupunha e Bacuri — cada uma com anel de progresso harmônico e categoria própria editável.
 - **Modo Widget Flutuante Transparente:**
   - Transparência real no compositor Linux (GDK RGBA visual).
   - Janela compacta, sem bordas, *always on top* e livremente arrastável para qualquer canto da tela.

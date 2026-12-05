@@ -29,7 +29,7 @@ static void my_application_activate(GApplication* application) {
   }
   gtk_widget_set_app_paintable(GTK_WIDGET(window), TRUE);
 
-  gtk_window_set_default_size(window, 420, 745);
+  gtk_window_set_default_size(window, 460, 520);
 
   // If you want to use a header bar, uncomment the following lines.
   // Header bars are commonly used in GNOME based desktop environments and

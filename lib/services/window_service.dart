@@ -16,7 +16,7 @@ class WindowService with WindowListener {
   WindowService({StatsService? statsService})
       : _statsService = statsService ?? StatsService();
 
-  static const Size normalSize = Size(420, 745);
+  static const Size normalSize = Size(460, 520);
 
   final StatsService _statsService;
   bool _isProgrammaticMove = false;

@@ -78,6 +78,37 @@ class SlicedFruitPainter extends CustomPainter {
         _drawFig(canvas, center, radius);
       case FruitType.cucumber:
         _drawCucumber(canvas, center, radius);
+      case FruitType.avocado:
+        _drawAvocado(canvas, center, radius);
+      case FruitType.apple:
+        _drawApple(canvas, center, radius);
+      case FruitType.coconut:
+        _drawCoconut(canvas, center, radius);
+      case FruitType.grapefruit:
+        _drawCitrus(
+          canvas,
+          center,
+          radius,
+          peelColors: const [Color(0xFFFFCC80), Color(0xFFFF8A65), Color(0xFFE64A19)],
+          pulpColors: const [Color(0xFFFFAB91), Color(0xFFFF5252), Color(0xFFD32F2F)],
+          albedoColor: const Color(0xFFFFF8E1),
+        );
+      case FruitType.guava:
+        _drawGuava(canvas, center, radius);
+      case FruitType.banana:
+        _drawBanana(canvas, center, radius);
+      case FruitType.acai:
+        _drawAcai(canvas, center, radius);
+      case FruitType.cupuacu:
+        _drawCupuacu(canvas, center, radius);
+      case FruitType.guarana:
+        _drawGuarana(canvas, center, radius);
+      case FruitType.cacau:
+        _drawCacau(canvas, center, radius);
+      case FruitType.pupunha:
+        _drawPupunha(canvas, center, radius);
+      case FruitType.bacuri:
+        _drawBacuri(canvas, center, radius);
     }
   }
 
@@ -1023,6 +1054,585 @@ class SlicedFruitPainter extends CustomPainter {
         canvas.restore();
       }
 
+      canvas.restore();
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // 13. AVOCADO (ABACATE)
+  // ---------------------------------------------------------------------------
+  void _drawAvocado(Canvas canvas, Offset center, double radius) {
+    final outerPath = Path()..addOval(Rect.fromCircle(center: center, radius: radius));
+    _drawDropShadow(canvas, outerPath);
+
+    // Dark green textured outer skin.
+    final skinPaint = Paint()
+      ..shader = const RadialGradient(
+        colors: [Color(0xFF2E7D32), Color(0xFF1B5E20), Color(0xFF0D3B14)],
+        stops: [0.0, 0.85, 1.0],
+      ).createShader(Rect.fromCircle(center: center, radius: radius));
+    canvas.drawCircle(center, radius, skinPaint);
+
+    // Light-green gradient flesh.
+    final fleshRadius = radius * 0.89;
+    final fleshPaint = Paint()
+      ..shader = const RadialGradient(
+        colors: [Color(0xFFF0F4C3), Color(0xFFC5E1A5), Color(0xFF689F38)],
+        stops: [0.25, 0.72, 1.0],
+      ).createShader(Rect.fromCircle(center: center, radius: fleshRadius));
+    canvas.drawCircle(center, fleshRadius, fleshPaint);
+
+    // Glossy brown central pit.
+    final pitRadius = radius * 0.36;
+    final pitPaint = Paint()
+      ..shader = const RadialGradient(
+        center: Alignment(-0.3, -0.3),
+        radius: 0.9,
+        colors: [Color(0xFF8D6E63), Color(0xFF5D4037), Color(0xFF3E2723)],
+        stops: [0.0, 0.65, 1.0],
+      ).createShader(Rect.fromCircle(center: center, radius: pitRadius));
+    canvas.drawCircle(center, pitRadius, pitPaint);
+
+    // Specular highlight on the pit.
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: Offset(center.dx - pitRadius * 0.28, center.dy - pitRadius * 0.28),
+        width: pitRadius * 0.42,
+        height: pitRadius * 0.24,
+      ),
+      Paint()..color = const Color(0x44FFFFFF),
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // 14. APPLE (MAÇÃ)
+  // ---------------------------------------------------------------------------
+  void _drawApple(Canvas canvas, Offset center, double radius) {
+    final outerPath = _buildLobedPath(center, radius, lobes: 5, amplitude: 0.025);
+    _drawDropShadow(canvas, outerPath);
+
+    // Red outer skin.
+    final skinPaint = Paint()
+      ..shader = const RadialGradient(
+        colors: [Color(0xFFE53935), Color(0xFFC62828), Color(0xFF8E0000)],
+        stops: [0.0, 0.82, 1.0],
+      ).createShader(Rect.fromCircle(center: center, radius: radius));
+    canvas.drawPath(outerPath, skinPaint);
+
+    // Cream flesh.
+    final fleshRadius = radius * 0.90;
+    final fleshPath = _buildLobedPath(center, fleshRadius, lobes: 5, amplitude: 0.020);
+    final fleshPaint = Paint()
+      ..shader = const RadialGradient(
+        colors: [Color(0xFFFFFDE7), Color(0xFFFFF8E1), Color(0xFFFFECB3)],
+        stops: [0.0, 0.75, 1.0],
+      ).createShader(Rect.fromCircle(center: center, radius: fleshRadius));
+    canvas.drawPath(fleshPath, fleshPaint);
+
+    // 5-pointed star core in the center.
+    final starPath = Path();
+    final outerStar = radius * 0.30;
+    final innerStar = radius * 0.14;
+    for (int i = 0; i < 10; i++) {
+      final a = -math.pi / 2 + i * (math.pi / 5);
+      final r = i.isEven ? outerStar : innerStar;
+      final pt = Offset(center.dx + r * math.cos(a), center.dy + r * math.sin(a));
+      if (i == 0) {
+        starPath.moveTo(pt.dx, pt.dy);
+      } else {
+        starPath.lineTo(pt.dx, pt.dy);
+      }
+    }
+    starPath.close();
+    canvas.drawPath(
+      starPath,
+      Paint()
+        ..color = const Color(0x55D7CCC8)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = radius * 0.018,
+    );
+
+    // Small dark-brown seeds inside the 5 star points.
+    final seedPaint = Paint()..color = const Color(0xFF4E342E);
+    for (int i = 0; i < 5; i++) {
+      final a = -math.pi / 2 + i * (2 * math.pi / 5);
+      canvas.save();
+      canvas.translate(
+        center.dx + radius * 0.17 * math.cos(a),
+        center.dy + radius * 0.17 * math.sin(a),
+      );
+      canvas.rotate(a);
+      canvas.drawOval(
+        Rect.fromCenter(
+          center: Offset.zero,
+          width: radius * 0.08,
+          height: radius * 0.042,
+        ),
+        seedPaint,
+      );
+      canvas.restore();
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // 15. COCONUT (COCO)
+  // ---------------------------------------------------------------------------
+  void _drawCoconut(Canvas canvas, Offset center, double radius) {
+    final outerPath = Path()..addOval(Rect.fromCircle(center: center, radius: radius));
+    _drawDropShadow(canvas, outerPath);
+
+    // Fibrous dark-brown shell.
+    final shellPaint = Paint()
+      ..shader = const RadialGradient(
+        colors: [Color(0xFF6D4C41), Color(0xFF4E342E), Color(0xFF3E2723)],
+        stops: [0.0, 0.85, 1.0],
+      ).createShader(Rect.fromCircle(center: center, radius: radius));
+    canvas.drawCircle(center, radius, shellPaint);
+
+    // Thick pure-white coconut flesh ring.
+    final fleshRadius = radius * 0.86;
+    final fleshPaint = Paint()
+      ..shader = const RadialGradient(
+        colors: [Color(0xFFFFFFFF), Color(0xFFF5F5F5), Color(0xFFEEEEEE)],
+        stops: [0.4, 0.85, 1.0],
+      ).createShader(Rect.fromCircle(center: center, radius: fleshRadius));
+    canvas.drawCircle(center, fleshRadius, fleshPaint);
+
+    // Translucent light-blue water center.
+    final waterRadius = radius * 0.50;
+    final waterPaint = Paint()
+      ..shader = const RadialGradient(
+        center: Alignment(-0.2, -0.2),
+        colors: [Color(0xFFE1F5FE), Color(0xFFB3E5FC), Color(0xFF81D4FA)],
+        stops: [0.0, 0.65, 1.0],
+      ).createShader(Rect.fromCircle(center: center, radius: waterRadius));
+    canvas.drawCircle(center, waterRadius, waterPaint);
+  }
+
+  // ---------------------------------------------------------------------------
+  // 16. GUAVA (GOIABA)
+  // ---------------------------------------------------------------------------
+  void _drawGuava(Canvas canvas, Offset center, double radius) {
+    final outerPath = Path()..addOval(Rect.fromCircle(center: center, radius: radius));
+    _drawDropShadow(canvas, outerPath);
+
+    // Thin light-green outer skin.
+    final skinPaint = Paint()
+      ..shader = const RadialGradient(
+        colors: [Color(0xFFAED581), Color(0xFF8BC34A), Color(0xFF558B2F)],
+        stops: [0.0, 0.85, 1.0],
+      ).createShader(Rect.fromCircle(center: center, radius: radius));
+    canvas.drawCircle(center, radius, skinPaint);
+
+    // Subtle pale inner rim.
+    canvas.drawCircle(center, radius * 0.90, Paint()..color = const Color(0xFFF8BBD0));
+
+    // Intense pink-guava flesh.
+    final fleshRadius = radius * 0.84;
+    final fleshPaint = Paint()
+      ..shader = const RadialGradient(
+        colors: [Color(0xFFFF80AB), Color(0xFFF06292), Color(0xFFEC407A)],
+        stops: [0.0, 0.6, 1.0],
+      ).createShader(Rect.fromCircle(center: center, radius: fleshRadius));
+    canvas.drawCircle(center, fleshRadius, fleshPaint);
+
+    // Yellowish tiny seeds clustered in the center.
+    const seedCount = 24;
+    const goldenAngle = 2.399963229728653;
+    final seedPaint = Paint()..color = const Color(0xFFFFE082);
+    for (int i = 1; i <= seedCount; i++) {
+      final r = fleshRadius * 0.42 * math.sqrt(i / seedCount);
+      final theta = i * goldenAngle;
+      canvas.drawCircle(
+        Offset(center.dx + r * math.cos(theta), center.dy + r * math.sin(theta)),
+        radius * 0.022,
+        seedPaint,
+      );
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // 17. BANANA
+  // ---------------------------------------------------------------------------
+  void _drawBanana(Canvas canvas, Offset center, double radius) {
+    final outerPath = Path()..addOval(Rect.fromCircle(center: center, radius: radius));
+    _drawDropShadow(canvas, outerPath);
+
+    // Thin yellow peel.
+    final peelPaint = Paint()
+      ..shader = const RadialGradient(
+        colors: [Color(0xFFFFEE58), Color(0xFFFDD835), Color(0xFFF9A825)],
+        stops: [0.0, 0.86, 1.0],
+      ).createShader(Rect.fromCircle(center: center, radius: radius));
+    canvas.drawCircle(center, radius, peelPaint);
+
+    // Creamy-yellow flesh.
+    final fleshRadius = radius * 0.90;
+    final fleshPaint = Paint()
+      ..shader = const RadialGradient(
+        colors: [Color(0xFFFFFDE7), Color(0xFFFFF9C4), Color(0xFFFFF59D)],
+        stops: [0.0, 0.65, 1.0],
+      ).createShader(Rect.fromCircle(center: center, radius: fleshRadius));
+    canvas.drawCircle(center, fleshRadius, fleshPaint);
+
+    // Subtle 3-radial core lines and 3 characteristic center dots.
+    final coreLinePaint = Paint()
+      ..color = const Color(0x33BCAAA4)
+      ..strokeWidth = radius * 0.020
+      ..strokeCap = StrokeCap.round;
+    final dotPaint = Paint()..color = const Color(0xFF795548);
+
+    for (int i = 0; i < 3; i++) {
+      final a = -math.pi / 2 + i * (2 * math.pi / 3);
+      canvas.drawLine(
+        center,
+        Offset(
+          center.dx + radius * 0.45 * math.cos(a),
+          center.dy + radius * 0.45 * math.sin(a),
+        ),
+        coreLinePaint,
+      );
+      canvas.drawCircle(
+        Offset(
+          center.dx + radius * 0.14 * math.cos(a),
+          center.dy + radius * 0.14 * math.sin(a),
+        ),
+        radius * 0.028,
+        dotPaint,
+      );
+    }
+  }
+
+  void _drawAcai(Canvas canvas, Offset center, double radius) {
+    // Single whole circular açaí berry with velvety deep-purple gradient.
+    final berryPaint = Paint()
+      ..shader = const RadialGradient(
+        center: Alignment(-0.28, -0.28),
+        radius: 0.95,
+        colors: [
+          Color(0xFF3D1A5C),
+          Color(0xFF2E1247),
+          Color(0xFF240E36),
+        ],
+        stops: [0.0, 0.58, 1.0],
+      ).createShader(Rect.fromCircle(center: center, radius: radius));
+    canvas.drawCircle(center, radius, berryPaint);
+
+    // Soft velvety greyish-lilac highlight on the upper-left side.
+    canvas.save();
+    canvas.translate(center.dx - radius * 0.30, center.dy - radius * 0.28);
+    canvas.rotate(-0.62);
+    final highlightRect = Rect.fromCenter(
+      center: Offset.zero,
+      width: radius * 0.56,
+      height: radius * 0.28,
+    );
+    canvas.drawOval(
+      highlightRect,
+      Paint()
+        ..shader = const RadialGradient(
+          colors: [Color(0x997C5295), Color(0x007C5295)],
+          stops: [0.0, 1.0],
+        ).createShader(highlightRect),
+    );
+    canvas.restore();
+
+    // Small discrete purplish-brown peduncle scar at the top of the berry.
+    final scarCenter = Offset(center.dx, center.dy - radius * 0.68);
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: scarCenter,
+        width: radius * 0.24,
+        height: radius * 0.14,
+      ),
+      Paint()..color = const Color(0xFF4D3248),
+    );
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: scarCenter,
+        width: radius * 0.13,
+        height: radius * 0.075,
+      ),
+      Paint()..color = const Color(0xFF2B1829),
+    );
+  }
+
+  void _drawCupuacu(Canvas canvas, Offset center, double radius) {
+    // Smooth rounded oval cross-section in velvety rust-brown.
+    final outerRect = Rect.fromCenter(
+      center: center,
+      width: radius * 1.96,
+      height: radius * 1.68,
+    );
+    final shellPaint = Paint()
+      ..shader = const RadialGradient(
+        colors: [Color(0xFF835437), Color(0xFF6D442B), Color(0xFF52311E)],
+        stops: [0.55, 0.85, 1.0],
+      ).createShader(outerRect);
+    canvas.drawOval(outerRect, shellPaint);
+
+    // Lighter inner shell border (#9C6B43).
+    final innerBorderRect = Rect.fromCenter(
+      center: center,
+      width: radius * 1.64,
+      height: radius * 1.38,
+    );
+    canvas.drawOval(innerBorderRect, Paint()..color = const Color(0xFF9C6B43));
+
+    // Thick, voluminous cream-white / soft ivory pulp (#FAF5E8 -> #EDE2C8).
+    final pulpRect = Rect.fromCenter(
+      center: center,
+      width: radius * 1.48,
+      height: radius * 1.24,
+    );
+    final pulpPaint = Paint()
+      ..shader = const RadialGradient(
+        colors: [Color(0xFFFAF5E8), Color(0xFFF5EEDB), Color(0xFFEDE2C8)],
+        stops: [0.0, 0.72, 1.0],
+      ).createShader(pulpRect);
+    canvas.drawOval(pulpRect, pulpPaint);
+
+    // 5 reddish-brown seeds arranged radially in the center, matching cacao's layout.
+    final seedPaint = Paint()..color = const Color(0xFF5C2E1F);
+    final creasePaint = Paint()
+      ..color = const Color(0x99EDE2C8)
+      ..strokeWidth = radius * 0.022
+      ..strokeCap = StrokeCap.round;
+
+    for (int i = 0; i < 5; i++) {
+      final a = -math.pi / 2 + i * (2 * math.pi / 5);
+      final sCenter = Offset(
+        center.dx + radius * 0.30 * math.cos(a),
+        center.dy + radius * 0.26 * math.sin(a),
+      );
+      canvas.save();
+      canvas.translate(sCenter.dx, sCenter.dy);
+      canvas.rotate(a + math.pi / 2);
+      final seedRect = Rect.fromCenter(
+        center: Offset.zero,
+        width: radius * 0.25,
+        height: radius * 0.34,
+      );
+      canvas.drawOval(seedRect, seedPaint);
+      canvas.drawLine(
+        Offset(0, -radius * 0.09),
+        Offset(0, radius * 0.09),
+        creasePaint,
+      );
+      canvas.restore();
+    }
+  }
+
+  void _drawGuarana(Canvas canvas, Offset center, double radius) {
+    // Vibrant red-orange outer shell.
+    final shellPaint = Paint()
+      ..shader = const RadialGradient(
+        center: Alignment(-0.2, -0.2),
+        colors: [Color(0xFFFF7043), Color(0xFFE64A19), Color(0xFFBF360C)],
+        stops: [0.0, 0.65, 1.0],
+      ).createShader(Rect.fromCircle(center: center, radius: radius));
+    canvas.drawCircle(center, radius, shellPaint);
+
+    // Subtle 3-lobe seam lines on the red shell.
+    final seamPaint = Paint()
+      ..color = const Color(0x557F0000)
+      ..strokeWidth = radius * 0.03
+      ..strokeCap = StrokeCap.round;
+    for (int i = 0; i < 3; i++) {
+      final a = -math.pi / 2 + i * (2 * math.pi / 3);
+      canvas.drawLine(
+        Offset(
+          center.dx + radius * 0.68 * math.cos(a),
+          center.dy + radius * 0.68 * math.sin(a),
+        ),
+        Offset(
+          center.dx + radius * 0.98 * math.cos(a),
+          center.dy + radius * 0.98 * math.sin(a),
+        ),
+        seamPaint,
+      );
+    }
+
+    // Crisp white aril (pulp) characteristic of open guaraná.
+    final arilCenter = Offset(center.dx, center.dy + radius * 0.06);
+    final arilRect = Rect.fromCenter(
+      center: arilCenter,
+      width: radius * 1.42,
+      height: radius * 1.32,
+    );
+    final arilPaint = Paint()
+      ..shader = const RadialGradient(
+        colors: [Color(0xFFFFFFFF), Color(0xFFF5F5F5), Color(0xFFE0E0E0)],
+        stops: [0.0, 0.78, 1.0],
+      ).createShader(arilRect);
+    canvas.drawOval(arilRect, arilPaint);
+
+    // Glossy dark seed in the center ("eye").
+    final seedCenter = Offset(center.dx, center.dy + radius * 0.10);
+    final seedRadius = radius * 0.44;
+    final seedPaint = Paint()
+      ..shader = const RadialGradient(
+        center: Alignment(-0.3, -0.3),
+        colors: [Color(0xFF4E342E), Color(0xFF212121), Color(0xFF0D0D0D)],
+        stops: [0.0, 0.55, 1.0],
+      ).createShader(Rect.fromCircle(center: seedCenter, radius: seedRadius));
+    canvas.drawCircle(seedCenter, seedRadius, seedPaint);
+
+    // Bright specular highlight on the dark seed.
+    canvas.drawCircle(
+      Offset(seedCenter.dx - seedRadius * 0.34, seedCenter.dy - seedRadius * 0.34),
+      seedRadius * 0.22,
+      Paint()..color = const Color(0xCCFFFFFF),
+    );
+  }
+
+  void _drawCacau(Canvas canvas, Offset center, double radius) {
+    // Ridged golden-yellow cacao pod cross-section (10 lobes).
+    const lobes = 10;
+    final outerPath = Path();
+    for (int i = 0; i < lobes * 2; i++) {
+      final a = (i * math.pi / lobes) - math.pi / 2;
+      final r = i.isEven ? radius : radius * 0.87;
+      final p = Offset(center.dx + r * math.cos(a), center.dy + r * math.sin(a));
+      if (i == 0) {
+        outerPath.moveTo(p.dx, p.dy);
+      } else {
+        outerPath.lineTo(p.dx, p.dy);
+      }
+    }
+    outerPath.close();
+
+    final podPaint = Paint()
+      ..shader = const RadialGradient(
+        colors: [Color(0xFFFFD54F), Color(0xFFF9A825), Color(0xFFE65100)],
+        stops: [0.55, 0.85, 1.0],
+      ).createShader(Rect.fromCircle(center: center, radius: radius));
+    canvas.drawPath(outerPath, podPaint);
+
+    // Inner pale rind.
+    canvas.drawCircle(center, radius * 0.74, Paint()..color = const Color(0xFFFFF8E1));
+
+    // Soft creamy mucilage cavity.
+    canvas.drawCircle(center, radius * 0.64, Paint()..color = const Color(0xFFFFFDE7));
+
+    // 5 purplish-brown cacao beans arranged radially.
+    final beanPaint = Paint()..color = const Color(0xFF5D4037);
+    final beanTintPaint = Paint()..color = const Color(0x557B1FA2);
+    final creasePaint = Paint()
+      ..color = const Color(0xAAEFEBE9)
+      ..strokeWidth = radius * 0.022
+      ..strokeCap = StrokeCap.round;
+
+    for (int i = 0; i < 5; i++) {
+      final a = -math.pi / 2 + i * (2 * math.pi / 5);
+      final bCenter = Offset(
+        center.dx + radius * 0.32 * math.cos(a),
+        center.dy + radius * 0.32 * math.sin(a),
+      );
+      canvas.save();
+      canvas.translate(bCenter.dx, bCenter.dy);
+      canvas.rotate(a + math.pi / 2);
+      final beanRect = Rect.fromCenter(
+        center: Offset.zero,
+        width: radius * 0.26,
+        height: radius * 0.36,
+      );
+      canvas.drawOval(beanRect, beanPaint);
+      canvas.drawOval(beanRect, beanTintPaint);
+      canvas.drawLine(
+        Offset(0, -radius * 0.10),
+        Offset(0, radius * 0.10),
+        creasePaint,
+      );
+      canvas.restore();
+    }
+  }
+
+  void _drawPupunha(Canvas canvas, Offset center, double radius) {
+    // Thin red-orange skin.
+    final skinPaint = Paint()
+      ..shader = const RadialGradient(
+        colors: [Color(0xFFFF7043), Color(0xFFD84315)],
+        stops: [0.85, 1.0],
+      ).createShader(Rect.fromCircle(center: center, radius: radius));
+    canvas.drawCircle(center, radius, skinPaint);
+
+    // Vibrant golden-yellow starchy pulp.
+    final pulpRadius = radius * 0.90;
+    final pulpPaint = Paint()
+      ..shader = const RadialGradient(
+        colors: [Color(0xFFFFE082), Color(0xFFFFB300), Color(0xFFFB8C00)],
+        stops: [0.0, 0.65, 1.0],
+      ).createShader(Rect.fromCircle(center: center, radius: pulpRadius));
+    canvas.drawCircle(center, pulpRadius, pulpPaint);
+
+    // Subtle fibrous ring around the pit.
+    canvas.drawCircle(
+      center,
+      radius * 0.42,
+      Paint()
+        ..color = const Color(0x44E65100)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = radius * 0.04,
+    );
+
+    // Dark central pit.
+    final pitRadius = radius * 0.34;
+    final pitPaint = Paint()
+      ..shader = const RadialGradient(
+        center: Alignment(-0.25, -0.25),
+        colors: [Color(0xFF6D4C41), Color(0xFF3E2723), Color(0xFF21120E)],
+        stops: [0.0, 0.65, 1.0],
+      ).createShader(Rect.fromCircle(center: center, radius: pitRadius));
+    canvas.drawCircle(center, pitRadius, pitPaint);
+  }
+
+  void _drawBacuri(Canvas canvas, Offset center, double radius) {
+    // Thick ochre-yellow rind.
+    final rindPaint = Paint()
+      ..shader = const RadialGradient(
+        colors: [Color(0xFFFBC02D), Color(0xFFB28704)],
+        stops: [0.70, 1.0],
+      ).createShader(Rect.fromCircle(center: center, radius: radius));
+    canvas.drawCircle(center, radius, rindPaint);
+
+    // Creamy white pulp.
+    final pulpRadius = radius * 0.78;
+    final pulpPaint = Paint()
+      ..shader = const RadialGradient(
+        colors: [Color(0xFFFFFFFF), Color(0xFFFFFDE7), Color(0xFFFFF9C4)],
+        stops: [0.0, 0.70, 1.0],
+      ).createShader(Rect.fromCircle(center: center, radius: pulpRadius));
+    canvas.drawCircle(center, pulpRadius, pulpPaint);
+
+    // 3 elongated dark-brown seeds in the center.
+    final seedPaint = Paint()..color = const Color(0xFF4E342E);
+    final seedHighlight = Paint()..color = const Color(0x55A1887F);
+    for (int i = 0; i < 3; i++) {
+      final a = -math.pi / 2 + i * (2 * math.pi / 3);
+      final sCenter = Offset(
+        center.dx + radius * 0.25 * math.cos(a),
+        center.dy + radius * 0.25 * math.sin(a),
+      );
+      canvas.save();
+      canvas.translate(sCenter.dx, sCenter.dy);
+      canvas.rotate(a);
+      canvas.drawOval(
+        Rect.fromCenter(
+          center: Offset.zero,
+          width: radius * 0.34,
+          height: radius * 0.17,
+        ),
+        seedPaint,
+      );
+      canvas.drawOval(
+        Rect.fromCenter(
+          center: Offset(-radius * 0.05, -radius * 0.02),
+          width: radius * 0.16,
+          height: radius * 0.05,
+        ),
+        seedHighlight,
+      );
       canvas.restore();
     }
   }
