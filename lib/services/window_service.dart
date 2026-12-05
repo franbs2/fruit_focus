@@ -1,18 +1,30 @@
 // window_manager 0.7.x exposes the classic `windowManager` API via legacy.dart.
 // ignore_for_file: deprecated_member_use
 
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:window_manager/legacy.dart';
 
 import '../models/widget_size.dart';
+import 'stats_service.dart';
 
 /// Abstracts desktop window transitions between State A (normal setup window)
 /// and State B (compact, transparent, always-on-top floating widget).
-class WindowService {
+/// Also persists the user's last dragged window position via [WindowListener].
+class WindowService with WindowListener {
+  WindowService({StatsService? statsService})
+      : _statsService = statsService ?? StatsService();
+
   static const Size normalSize = Size(420, 745);
+
+  final StatsService _statsService;
+  bool _isProgrammaticMove = false;
+  Timer? _savePositionDebounce;
 
   Future<void> initialize() async {
     await windowManager.ensureInitialized();
+    final savedPosition = await _statsService.loadWindowPosition();
 
     const windowOptions = WindowOptions(
       size: normalSize,
@@ -26,13 +38,34 @@ class WindowService {
     );
 
     await windowManager.waitUntilReadyToShow(windowOptions, () async {
+      _isProgrammaticMove = true;
       await windowManager.setAsFrameless();
       await windowManager.setBackgroundColor(Colors.transparent);
       await windowManager.setMinimumSize(normalSize);
       await windowManager.setMaximumSize(normalSize);
+      await windowManager.setSize(normalSize);
       await windowManager.setResizable(false);
+      if (savedPosition != null) {
+        await windowManager.setPosition(savedPosition);
+      } else {
+        await windowManager.center();
+      }
+      // Allow X11/GTK compositor to apply transparent geometry before showing.
+      await Future<void>.delayed(const Duration(milliseconds: 50));
       await windowManager.show();
       await windowManager.focus();
+      _isProgrammaticMove = false;
+      windowManager.addListener(this);
+    });
+  }
+
+  @override
+  void onWindowMoved() {
+    if (_isProgrammaticMove) return;
+    _savePositionDebounce?.cancel();
+    _savePositionDebounce = Timer(const Duration(milliseconds: 250), () async {
+      final pos = await windowManager.getPosition();
+      await _statsService.saveWindowPosition(pos);
     });
   }
 
@@ -43,6 +76,7 @@ class WindowService {
   Future<void> resizeToFloatingMode({
     WidgetSize widgetSize = WidgetSize.medium,
   }) async {
+    _isProgrammaticMove = true;
     final floatingSize = widgetSize.windowSize;
     await windowManager.setBackgroundColor(Colors.transparent);
     await windowManager.setMinimumSize(floatingSize);
@@ -50,16 +84,24 @@ class WindowService {
     await windowManager.setSize(floatingSize);
     await windowManager.setAlwaysOnTop(true);
     await windowManager.setHasShadow(false);
+    _isProgrammaticMove = false;
   }
 
   Future<void> resizeToNormalMode() async {
+    _isProgrammaticMove = true;
+    final savedPosition = await _statsService.loadWindowPosition();
     await windowManager.setAlwaysOnTop(false);
     await windowManager.setHasShadow(true);
     await windowManager.setBackgroundColor(Colors.transparent);
     await windowManager.setMinimumSize(normalSize);
     await windowManager.setMaximumSize(normalSize);
     await windowManager.setSize(normalSize);
-    await windowManager.center();
+    if (savedPosition != null) {
+      await windowManager.setPosition(savedPosition);
+    } else {
+      await windowManager.center();
+    }
+    _isProgrammaticMove = false;
   }
 
   Future<void> startDragging() => windowManager.startDragging();

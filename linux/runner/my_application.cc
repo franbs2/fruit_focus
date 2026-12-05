@@ -1,6 +1,8 @@
 #include "my_application.h"
 
 #include <flutter_linux/flutter_linux.h>
+#include <limits.h>
+#include <unistd.h>
 
 #include "flutter/generated_plugin_registrant.h"
 
@@ -10,11 +12,6 @@ struct _MyApplication {
 };
 
 G_DEFINE_TYPE(MyApplication, my_application, GTK_TYPE_APPLICATION)
-
-// Called when first Flutter frame received.
-static void first_frame_cb(MyApplication* self, FlView* view) {
-  gtk_widget_show(gtk_widget_get_toplevel(GTK_WIDGET(view)));
-}
 
 // Implements GApplication::activate.
 static void my_application_activate(GApplication* application) {
@@ -44,6 +41,21 @@ static void my_application_activate(GApplication* application) {
   // gtk_window_set_titlebar(window, GTK_WIDGET(header_bar));
 
   gtk_window_set_title(window, "Fruit Focus");
+  gtk_window_set_default_icon_name("fruit-focus");
+
+  // Load bundled PNG icon directly as a reliable taskbar fallback across DEs.
+  char exe_path[PATH_MAX];
+  ssize_t len = readlink("/proc/self/exe", exe_path, sizeof(exe_path) - 1);
+  if (len > 0) {
+    exe_path[len] = '\0';
+    g_autofree gchar* exe_dir = g_path_get_dirname(exe_path);
+    g_autofree gchar* local_icon = g_build_filename(exe_dir, "fruit-focus.png", nullptr);
+    if (g_file_test(local_icon, G_FILE_TEST_EXISTS)) {
+      gtk_window_set_icon_from_file(window, local_icon, nullptr);
+    } else if (g_file_test("/usr/share/pixmaps/fruit-focus.png", G_FILE_TEST_EXISTS)) {
+      gtk_window_set_icon_from_file(window, "/usr/share/pixmaps/fruit-focus.png", nullptr);
+    }
+  }
 
   g_autoptr(FlDartProject) project = fl_dart_project_new();
   fl_dart_project_set_dart_entrypoint_arguments(
@@ -55,10 +67,9 @@ static void my_application_activate(GApplication* application) {
   gtk_widget_show(GTK_WIDGET(view));
   gtk_container_add(GTK_CONTAINER(window), GTK_WIDGET(view));
 
-  // Show the window when Flutter renders.
-  // Requires the view to be realized so we can start rendering.
-  g_signal_connect_swapped(view, "first-frame", G_CALLBACK(first_frame_cb),
-                           self);
+  // Realize both window and view while keeping the window hidden until Dart's
+  // window_manager finishes sizing, transparency, and positioning.
+  gtk_widget_realize(GTK_WIDGET(window));
   gtk_widget_realize(GTK_WIDGET(view));
 
   fl_register_plugins(FL_PLUGIN_REGISTRY(view));

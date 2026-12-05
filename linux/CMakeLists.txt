@@ -126,3 +126,9 @@ if(NOT CMAKE_BUILD_TYPE MATCHES "Debug")
   install(FILES "${AOT_LIBRARY}" DESTINATION "${INSTALL_BUNDLE_LIB_DIR}"
     COMPONENT Runtime)
 endif()
+
+# Bundle the 256x256 tomato icon next to the executable for taskbar fallback.
+install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/assets/fruit-focus-256.png"
+  DESTINATION "${CMAKE_INSTALL_PREFIX}"
+  RENAME "fruit-focus.png"
+  COMPONENT Runtime)

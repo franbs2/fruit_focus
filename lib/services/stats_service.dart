@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:ui';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -112,6 +113,24 @@ class StatsService {
   static const _keyDarkMode = 'app_dark_mode';
   static const _keyFruitCategories = 'fruit_categories';
   static const _keyFocusHistory = 'focus_history';
+  static const _keyWindowPosX = 'window_pos_x';
+  static const _keyWindowPosY = 'window_pos_y';
+
+  Future<Offset?> loadWindowPosition() async {
+    final prefs = await SharedPreferences.getInstance();
+    final x = prefs.getDouble(_keyWindowPosX);
+    final y = prefs.getDouble(_keyWindowPosY);
+    if (x == null || y == null) return null;
+    // Guard against off-screen/negative coordinates from disconnected monitors.
+    if (x < 0 || y < 0) return null;
+    return Offset(x, y);
+  }
+
+  Future<void> saveWindowPosition(Offset position) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setDouble(_keyWindowPosX, position.dx);
+    await prefs.setDouble(_keyWindowPosY, position.dy);
+  }
 
   Future<PomodoroStats> load() async {
     final prefs = await SharedPreferences.getInstance();
