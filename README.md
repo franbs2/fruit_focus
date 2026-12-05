@@ -1,5 +1,7 @@
 # 🍅 Fruit Focus
 
+🌐 **Página Oficial:** https://franbs2.github.io/fruit_focus/ · 🐛 [Reportar Bug / Sugerir Ideia](https://github.com/franbs2/fruit_focus/issues/new) · ☕ [Apoiar o Projeto](#-apoie-o-projeto-doação)
+
 Um timer **Pomodoro** desktop para **Linux**, minimalista e 100% offline, com widget flutuante transparente (*always on top*) e frutas cortadas desenhadas vetorialmente em Flutter (`CustomPainter`).
 
 ---

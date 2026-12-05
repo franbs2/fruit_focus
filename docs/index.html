@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fruit Focus — Timer Pomodoro Transparente para Linux</title>
+  <meta
+    name="description"
+    content="Timer Pomodoro 100% local e gratuito para Linux Desktop com widget flutuante transparente, frutas cortadas em CustomPainter e estatísticas offline."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Fixed Flat-lay Fruit Pattern Background -->
+  <div id="fruit-bg-pattern" class="fruit-bg-pattern" aria-hidden="true"></div>
+
+  <!-- Navbar -->
+  <header class="navbar glass-bar">
+    <div class="container nav-inner">
+      <a href="#" class="brand">
+        <span class="brand-dot"></span>
+        <span>Fruit Focus</span>
+      </a>
+      <nav class="nav-links" aria-label="Navegação principal">
+        <a href="#frutas">Frutas</a>
+        <a href="#recursos">Recursos</a>
+        <a href="#instalar">Instalar</a>
+        <a href="#apoiar">Apoiar</a>
+      </nav>
+      <a
+        href="https://github.com/franbs2/fruit_focus"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn btn-ghost btn-sm"
+      >
+        ⭐ GitHub
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
+    <section class="hero container">
+      <div class="hero-copy">
+        <span class="badge-pill">🐧 Feito para Linux Desktop • 100% Offline</span>
+        <h1>Foco leve, visual e transparente para o seu desktop Linux</h1>
+        <p class="hero-subtitle">
+          Um timer Pomodoro sem backend, com widget flutuante <strong>100% transparente</strong>
+          que gira suavemente sobre qualquer janela, revela o relógio apenas no hover e salva
+          suas estatísticas localmente.
+        </p>
+        <div class="hero-actions">
+          <a href="#instalar" class="btn btn-primary">
+            ⬇ Baixar para Linux
+          </a>
+          <a
+            href="https://github.com/franbs2/fruit_focus"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-glass"
+          >
+            Ver no GitHub
+          </a>
+        </div>
+        <div class="hero-meta">
+          <span>✔ AppImage, .deb e .tar.gz</span>
+          <span>✔ Sem conta ou nuvem</span>
+          <span>✔ Open Source (MIT)</span>
+        </div>
+      </div>
+
+      <!-- Live Interactive Widget Simulator -->
+      <div class="hero-simulator glass-card">
+        <div class="desktop-wallpaper">
+          <div class="wallpaper-topbar">
+            <span></span><span></span><span></span>
+            <small>Desktop Linux • Always on Top</small>
+          </div>
+          <div class="wallpaper-content">
+            <div
+              id="widget-simulator"
+              class="widget-simulator"
+              tabindex="0"
+              role="button"
+              aria-label="Simulador do widget Fruit Focus. Clique para trocar a fruta ou passe o mouse para ver o cronômetro."
+            >
+              <div class="sim-fruit-wrap">
+                <div id="sim-fruit-svg" class="sim-fruit-svg spinning"></div>
+                <div class="sim-timer-badge" aria-hidden="true">
+                  <span id="sim-timer-text">24:58</span>
+                </div>
+              </div>
+              <div class="sim-task-pill">
+                <span id="sim-task-label">Estudos</span>
+                <span class="sim-dots" aria-hidden="true">
+                  <i class="active"></i><i class="active"></i><i></i><i></i>
+                </span>
+              </div>
+            </div>
+          </div>
+          <p class="sim-hint">
+            Passe o mouse sobre a fruta para ver o cronômetro • Clique para trocar de fruta
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Vitrine das Frutas -->
+    <section id="frutas" class="section container">
+      <div class="section-header">
+        <span class="section-eyebrow">CUSTOMPAINTER VETORIAL</span>
+        <h2>Escolha o sabor do seu foco</h2>
+        <p>
+          Cada fruta cortada possui um anel de progresso harmônico e uma categoria personalizável
+          salva localmente para organizar sua rotina.
+        </p>
+      </div>
+      <div id="fruits-grid" class="fruits-grid"></div>
+    </section>
+
+    <!-- Recursos Principais -->
+    <section id="recursos" class="section container">
+      <div class="section-header">
+        <span class="section-eyebrow">PENSADO PARA PRODUTIVIDADE</span>
+        <h2>Recursos Principais</h2>
+        <p>Leveza de aplicativo nativo com foco total no que importa.</p>
+      </div>
+      <div class="features-grid">
+        <article class="feature-card glass-card">
+          <div class="feature-icon">🪟</div>
+          <h3>Fundo 100% Transparente</h3>
+          <p>
+            Visual RGBA nativo no GTK/X11 sem bordas pretas ou sombras sólidas. Flutua em
+            tamanhos P, M ou G sobre qualquer janela.
+          </p>
+        </article>
+        <article class="feature-card glass-card">
+          <div class="feature-icon">⏱️</div>
+          <h3>Cronômetro Inteligente no Hover</h3>
+          <p>
+            Zero poluição visual enquanto você trabalha: os números <code>MM:SS</code> e os
+            botões de pausar/pular aparecem suavemente ao passar o mouse.
+          </p>
+        </article>
+        <article class="feature-card glass-card">
+          <div class="feature-icon">🔄</div>
+          <h3>Ciclos Completos</h3>
+          <p>
+            Alterne automaticamente entre Foco, Pausa Curta e Pausa Longa com indicadores de
+            ciclo e pulso visual nos últimos 10 segundos.
+          </p>
+        </article>
+        <article class="feature-card glass-card">
+          <div class="feature-icon">🔒</div>
+          <h3>Estatísticas 100% Locais</h3>
+          <p>
+            Privacidade total: sem login, sem servidor e sem telemetria. Acompanhe gráficos por
+            categoria e histórico completo offline.
+          </p>
+        </article>
+        <article class="feature-card glass-card">
+          <div class="feature-icon">🔔</div>
+          <h3>Notificações Nativas Linux</h3>
+          <p>
+            Avisos integrados ao sistema com <code>notify-send</code> e alerta sonoro suave ao
+            concluir cada ciclo, com botão rápido de mudo.
+          </p>
+        </article>
+        <article class="feature-card glass-card">
+          <div class="feature-icon">🎨</div>
+          <h3>Categorias por Fruta</h3>
+          <p>
+            Associe frutas a contextos como Estudos, Trabalho, Projetos ou Leitura e edite os
+            rótulos livremente quando quiser.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Como Baixar e Instalar no Linux -->
+    <section id="instalar" class="section container">
+      <div class="section-header">
+        <span class="section-eyebrow">INSTALAÇÃO RÁPIDA</span>
+        <h2>Como Baixar e Instalar no Linux</h2>
+        <p>Copie o comando com 1 clique ou baixe diretamente pelo GitHub Releases.</p>
+      </div>
+
+      <div class="install-grid">
+        <div class="install-card glass-card">
+          <div class="install-title">
+            <span class="tag-pill tag-mint">Universal</span>
+            <h3>AppImage</h3>
+          </div>
+          <p>Funciona na maioria das distribuições Linux sem precisar instalar pacotes.</p>
+          <div class="code-box">
+            <code id="cmd-appimage">curl -L -o FruitFocus-x86_64.AppImage https://github.com/franbs2/fruit_focus/releases/latest/download/FruitFocus-x86_64.AppImage && chmod +x FruitFocus-x86_64.AppImage && ./FruitFocus-x86_64.AppImage</code>
+            <button class="copy-btn" data-copy-target="cmd-appimage">Copiar</button>
+          </div>
+        </div>
+
+        <div class="install-card glass-card">
+          <div class="install-title">
+            <span class="tag-pill tag-orange">Ubuntu / Mint / Debian</span>
+            <h3>Pacote .deb</h3>
+          </div>
+          <p>Integra o Fruit Focus ao menu de aplicativos e adiciona o comando no terminal.</p>
+          <div class="code-box">
+            <code id="cmd-deb">curl -L -o fruit-focus.deb https://github.com/franbs2/fruit_focus/releases/latest/download/fruit-focus_1.0.0_amd64.deb && sudo apt install -y ./fruit-focus.deb</code>
+            <button class="copy-btn" data-copy-target="cmd-deb">Copiar</button>
+          </div>
+        </div>
+
+        <div class="install-card glass-card">
+          <div class="install-title">
+            <span class="tag-pill tag-tomato">Todas as versões</span>
+            <h3>Download Direto</h3>
+          </div>
+          <p>
+            Acesse todos os artefatos compilados (<code>.AppImage</code>, <code>.deb</code> e
+            <code>.tar.gz</code>) e notas de lançamento.
+          </p>
+          <a
+            href="https://github.com/franbs2/fruit_focus/releases"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-primary btn-full"
+          >
+            Abrir GitHub Releases ↗
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Comunidade, Suporte e Apoio -->
+    <section id="apoiar" class="section container">
+      <div class="community-grid">
+        <!-- Reportar Bugs / Sugerir Ideias -->
+        <div class="community-card glass-card">
+          <span class="section-eyebrow">FEEDBACK &amp; CONTRIBUIÇÕES</span>
+          <h2>Reportar Bugs / Sugerir Ideias</h2>
+          <p>
+            Encontrou algum comportamento inesperado no seu compositor Linux ou tem ideia de uma
+            nova fruta ou recurso? Abra uma issue e ajude a melhorar o projeto!
+          </p>
+          <div class="community-actions">
+            <a
+              href="https://github.com/franbs2/fruit_focus/issues/new"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-glass"
+            >
+              🐛 Abrir Issue no GitHub
+            </a>
+            <a
+              href="https://github.com/franbs2/fruit_focus"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-ghost"
+            >
+              ⭐ Dar Estrela no GitHub
+            </a>
+          </div>
+        </div>
+
+        <!-- Apoiar o Projeto (Doações) -->
+        <div class="community-card glass-card donation-card">
+          <span class="section-eyebrow">OPEN SOURCE • MIT</span>
+          <h2>Curtiu o Fruit Focus? Pague um café ou uma fruta! ☕🍓</h2>
+          <p>
+            O aplicativo é 100% gratuito e sem anúncios. Se ele ajuda no seu foco diário, seu
+            apoio mantém o desenvolvimento ativo.
+          </p>
+
+          <div class="pix-box">
+            <div class="pix-info">
+              <span class="pix-label">💠 Chave Pix</span>
+              <code id="pix-key">franciellensousaaraujo@gmail.com</code>
+              <button class="copy-btn" data-copy-target="pix-key">Copiar Pix</button>
+            </div>
+            <!-- QR Code placeholder (substitua por uma imagem <img> se desejar) -->
+            <div class="qr-placeholder" title="QR Code Pix">
+              <span>QR Code<br />Pix</span>
+            </div>
+          </div>
+
+          <div class="donation-links">
+            <a
+              href="https://ko-fi.com/franbs"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-kofi"
+            >
+              ☕ Ko-fi / Buy Me a Coffee
+            </a>
+            <a
+              href="https://github.com/sponsors/franbs2"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-sponsors"
+            >
+              💖 GitHub Sponsors
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer glass-bar">
+    <div class="container footer-inner">
+      <p>
+        Feito com 🍅 e Flutter para Linux •
+        <a
+          href="https://github.com/franbs2/fruit_focus"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Código-fonte no GitHub
+        </a>
+      </p>
+      <span class="license-badge">⚖️ Licença MIT</span>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
