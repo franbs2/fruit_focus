@@ -45,7 +45,7 @@ class _LandingPageState extends State<LandingPage> {
   static const _appImageCmd =
       'curl -L -o FruitFocus-x86_64.AppImage https://github.com/franbs2/fruit_focus/releases/latest/download/FruitFocus-x86_64.AppImage && chmod +x FruitFocus-x86_64.AppImage && ./FruitFocus-x86_64.AppImage';
   static const _debCmd =
-      'curl -L -o fruit-focus.deb https://github.com/franbs2/fruit_focus/releases/latest/download/fruit-focus_1.0.0_amd64.deb && sudo apt install -y ./fruit-focus.deb';
+      'curl -L -o fruit-focus-amd64.deb https://github.com/franbs2/fruit_focus/releases/latest/download/fruit-focus-amd64.deb && sudo apt install -y ./fruit-focus-amd64.deb';
 
   @override
   void initState() {

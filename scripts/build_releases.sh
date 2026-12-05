@@ -56,7 +56,7 @@ echo "==> Packaging .tar.gz..."
 TAR_STAGING="$STAGING_DIR/tar/$PKG_NAME-$VERSION"
 mkdir -p "$TAR_STAGING"
 cp -a "$BUNDLE_DIR/." "$TAR_STAGING/"
-tar -czf "$DIST_DIR/$PKG_NAME-$VERSION-linux-x64.tar.gz" -C "$STAGING_DIR/tar" "$PKG_NAME-$VERSION"
+tar -czf "$DIST_DIR/$PKG_NAME-linux-x86_64.tar.gz" -C "$STAGING_DIR/tar" "$PKG_NAME-$VERSION"
 
 # ---------------------------------------------------------------------------
 # 2. .deb
@@ -86,7 +86,7 @@ Description: Timer Pomodoro desktop com widget flutuante transparente
  Fruit Focus e um timer Pomodoro 100% local para Linux Desktop.
 EOF
 
-dpkg-deb --build --root-owner-group "$DEB_DIR" "$DIST_DIR/${PKG_NAME}_${VERSION}_amd64.deb"
+dpkg-deb --build --root-owner-group "$DEB_DIR" "$DIST_DIR/${PKG_NAME}-amd64.deb"
 
 # ---------------------------------------------------------------------------
 # 3. .AppImage
@@ -124,8 +124,9 @@ wget -q -O "$APPIMAGETOOL" \
   "https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage"
 chmod +x "$APPIMAGETOOL"
 
+export APPIMAGE_EXTRACT_AND_RUN=1
 ARCH=x86_64 "$APPIMAGETOOL" --appimage-extract-and-run \
-  "$APPDIR" "$DIST_DIR/Fruit_Focus-${VERSION}-x86_64.AppImage"
+  "$APPDIR" "$DIST_DIR/FruitFocus-x86_64.AppImage"
 
 echo "==> Done! Generated packages in $DIST_DIR:"
 ls -lh "$DIST_DIR"

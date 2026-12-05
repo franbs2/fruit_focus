@@ -36,7 +36,7 @@ Download your preferred package from the repository's **Releases** tab and insta
 
 ### 1. Debian / Ubuntu / Linux Mint (`.deb`)
 ```bash
-sudo apt install ./fruit-focus_*_amd64.deb
+sudo apt install ./fruit-focus-amd64.deb
 # Launch from your app menu or terminal:
 fruit-focus
 ```
@@ -47,13 +47,13 @@ sudo apt remove fruit-focus
 
 ### 2. AppImage (Universal Linux)
 ```bash
-chmod +x Fruit_Focus-*-x86_64.AppImage
-./Fruit_Focus-*-x86_64.AppImage
+chmod +x FruitFocus-x86_64.AppImage
+./FruitFocus-x86_64.AppImage
 ```
 
 ### 3. Compressed Archive (`.tar.gz`)
 ```bash
-tar -xzf fruit-focus-*-linux-x64.tar.gz
+tar -xzf fruit-focus-linux-x86_64.tar.gz
 cd fruit-focus-*
 ./pomodoro_tomate
 ```
