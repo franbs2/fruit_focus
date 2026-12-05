@@ -126,7 +126,7 @@ void main() {
 
     await tester.tap(find.text('Iniciar Foco'));
     await tester.pump();
-    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 80));
     await tester.pump();
 
     expect(fakeWindow.inFloatingMode, isTrue);
@@ -161,7 +161,7 @@ void main() {
 
     await tester.tap(find.byIcon(Icons.close_rounded));
     await tester.pump();
-    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 80));
     await tester.pump();
 
     expect(fakeWindow.inFloatingMode, isFalse);

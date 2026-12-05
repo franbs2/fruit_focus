@@ -366,87 +366,97 @@ class _ConfigScreenState extends State<ConfigScreen> {
                   ),
                   const SizedBox(height: 10),
                   // 5. Widget Size (P / M / G) + Auto-iniciar intervalos
-                  Row(
-                    children: [
-                      Selector<PomodoroProvider, WidgetSize>(
-                        selector: (_, p) => p.widgetSize,
-                        builder: (_, widgetSize, _) => _WidgetSizeSelector(
-                          label: s.widgetSizeLabel,
-                          selectedSize: widgetSize,
-                          accentColor: accent,
-                          theme: t,
-                          onSelect: provider.selectWidgetSize,
-                        ),
-                      ),
-                      const Spacer(),
-                      Selector<PomodoroProvider, bool>(
-                        selector: (_, p) => p.autoStartBreaks,
-                        builder: (_, autoStartBreaks, _) => Container(
-                          height: 32,
-                          padding: const EdgeInsets.symmetric(horizontal: 8),
-                          decoration: BoxDecoration(
-                            color: t.cardBg,
-                            borderRadius: BorderRadius.circular(10),
-                            border: Border.all(color: t.border),
+                  SizedBox(
+                    width: double.infinity,
+                    child: Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      runSpacing: 8,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Selector<PomodoroProvider, WidgetSize>(
+                          selector: (_, p) => p.widgetSize,
+                          builder: (_, widgetSize, _) => _WidgetSizeSelector(
+                            label: s.widgetSizeLabel,
+                            selectedSize: widgetSize,
+                            accentColor: accent,
+                            theme: t,
+                            onSelect: provider.selectWidgetSize,
                           ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                s.autoBreaks,
-                                style: TextStyle(
-                                  color: t.textSecondary,
-                                  fontSize: 10.5,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                              const SizedBox(width: 2),
-                              SizedBox(
-                                width: 40,
-                                height: 24,
-                                child: Transform.scale(
-                                  scale: 0.70,
-                                  child: Switch(
-                                    value: autoStartBreaks,
-                                    onChanged: provider.toggleAutoStartBreaks,
-                                    activeThumbColor: const Color(0xFF26A69A),
-                                    materialTapTargetSize:
-                                        MaterialTapTargetSize.shrinkWrap,
+                        ),
+                        Selector<PomodoroProvider, bool>(
+                          selector: (_, p) => p.autoStartBreaks,
+                          builder: (_, autoStartBreaks, _) => Container(
+                            height: 32,
+                            padding: const EdgeInsets.symmetric(horizontal: 8),
+                            decoration: BoxDecoration(
+                              color: t.cardBg,
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(color: t.border),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  s.autoBreaks,
+                                  style: TextStyle(
+                                    color: t.textSecondary,
+                                    fontSize: 10.5,
+                                    fontWeight: FontWeight.w600,
                                   ),
                                 ),
-                              ),
-                            ],
+                                const SizedBox(width: 2),
+                                SizedBox(
+                                  width: 40,
+                                  height: 24,
+                                  child: Transform.scale(
+                                    scale: 0.70,
+                                    child: Switch(
+                                      value: autoStartBreaks,
+                                      onChanged: provider.toggleAutoStartBreaks,
+                                      activeThumbColor: const Color(0xFF26A69A),
+                                      materialTapTargetSize:
+                                          MaterialTapTargetSize.shrinkWrap,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                   const SizedBox(height: 8),
                   // 6. Aparência e Idioma (Claro/Escuro + PT/EN)
-                  Row(
-                    children: [
-                      _SegmentedAppearanceToggle(
-                        label: s.themeLabel,
-                        leftText: s.lightLabel,
-                        rightText: s.darkLabel,
-                        isRightSelected: t.isDark,
-                        accentColor: accent,
-                        theme: t,
-                        onSelectLeft: () => provider.setDarkMode(false),
-                        onSelectRight: () => provider.setDarkMode(true),
-                      ),
-                      const Spacer(),
-                      _SegmentedAppearanceToggle(
-                        label: s.languageLabel,
-                        leftText: 'PT',
-                        rightText: 'EN',
-                        isRightSelected: locale == AppLocale.en,
-                        accentColor: accent,
-                        theme: t,
-                        onSelectLeft: () => provider.setLocale(AppLocale.pt),
-                        onSelectRight: () => provider.setLocale(AppLocale.en),
-                      ),
-                    ],
+                  SizedBox(
+                    width: double.infinity,
+                    child: Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      runSpacing: 8,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        _SegmentedAppearanceToggle(
+                          label: s.themeLabel,
+                          leftText: s.lightLabel,
+                          rightText: s.darkLabel,
+                          isRightSelected: t.isDark,
+                          accentColor: accent,
+                          theme: t,
+                          onSelectLeft: () => provider.setDarkMode(false),
+                          onSelectRight: () => provider.setDarkMode(true),
+                        ),
+                        _SegmentedAppearanceToggle(
+                          label: s.languageLabel,
+                          leftText: 'PT',
+                          rightText: 'EN',
+                          isRightSelected: locale == AppLocale.en,
+                          accentColor: accent,
+                          theme: t,
+                          onSelectLeft: () => provider.setLocale(AppLocale.pt),
+                          onSelectRight: () => provider.setLocale(AppLocale.en),
+                        ),
+                      ],
+                    ),
                   ),
                   const SizedBox(height: 8),
                 ],

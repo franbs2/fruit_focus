@@ -248,6 +248,7 @@ class PomodoroProvider extends ChangeNotifier {
 
     await _windowService.hide();
     await _windowService.resizeToFloatingMode(widgetSize: _widgetSize);
+    await Future<void>.delayed(const Duration(milliseconds: 50));
     if (_disposed) return;
 
     _isTransitioning = false;
@@ -273,6 +274,7 @@ class PomodoroProvider extends ChangeNotifier {
 
     await _windowService.hide();
     await _windowService.resizeToNormalMode();
+    await Future<void>.delayed(const Duration(milliseconds: 50));
     if (_disposed) return;
 
     _sessionType = SessionType.focus;
