@@ -125,13 +125,20 @@ class _InteractiveWidgetPreviewState extends State<InteractiveWidgetPreview>
                   _WindowDot(color: Color(0xFFEF6C00)),
                   SizedBox(width: 6),
                   _WindowDot(color: Color(0xFF2E7D32)),
-                  Spacer(),
-                  Text(
-                    'Desktop Linux • Widget Flutuante',
-                    style: TextStyle(
-                      color: Color(0xFF525B56),
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
+                  SizedBox(width: 10),
+                  Flexible(
+                    child: Align(
+                      alignment: Alignment.centerRight,
+                      child: Text(
+                        'Desktop Linux • Widget Flutuante',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: Color(0xFF525B56),
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
                     ),
                   ),
                 ],
