@@ -55,7 +55,7 @@ chmod +x FruitFocus-x86_64.AppImage
 ```bash
 tar -xzf fruit-focus-linux-x86_64.tar.gz
 cd fruit-focus-*
-./pomodoro_tomate
+./fruit_focus
 ```
 
 ### Dependências opcionais para notificações e som

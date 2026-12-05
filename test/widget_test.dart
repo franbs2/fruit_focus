@@ -6,21 +6,21 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:pomodoro_tomate/l10n/app_strings.dart';
-import 'package:pomodoro_tomate/landing/landing_page.dart';
-import 'package:pomodoro_tomate/main.dart';
-import 'package:pomodoro_tomate/models/focus_record.dart';
-import 'package:pomodoro_tomate/models/fruit_type.dart';
-import 'package:pomodoro_tomate/models/session_type.dart';
-import 'package:pomodoro_tomate/models/widget_size.dart';
-import 'package:pomodoro_tomate/providers/pomodoro_provider.dart';
-import 'package:pomodoro_tomate/services/notification_service.dart';
-import 'package:pomodoro_tomate/services/stats_service.dart';
-import 'package:pomodoro_tomate/services/window_service.dart';
-import 'package:pomodoro_tomate/widgets/config_screen.dart';
-import 'package:pomodoro_tomate/widgets/floating_widget_screen.dart';
-import 'package:pomodoro_tomate/widgets/sliced_fruit_painter.dart';
-import 'package:pomodoro_tomate/widgets/stats_tab.dart';
+import 'package:fruit_focus/l10n/app_strings.dart';
+import 'package:fruit_focus/landing/landing_page.dart';
+import 'package:fruit_focus/main.dart';
+import 'package:fruit_focus/models/focus_record.dart';
+import 'package:fruit_focus/models/fruit_type.dart';
+import 'package:fruit_focus/models/session_type.dart';
+import 'package:fruit_focus/models/widget_size.dart';
+import 'package:fruit_focus/providers/pomodoro_provider.dart';
+import 'package:fruit_focus/services/notification_service.dart';
+import 'package:fruit_focus/services/stats_service.dart';
+import 'package:fruit_focus/services/window_service.dart';
+import 'package:fruit_focus/widgets/config_screen.dart';
+import 'package:fruit_focus/widgets/floating_widget_screen.dart';
+import 'package:fruit_focus/widgets/sliced_fruit_painter.dart';
+import 'package:fruit_focus/widgets/stats_tab.dart';
 
 class FakeWindowService extends WindowService {
   bool inFloatingMode = false;

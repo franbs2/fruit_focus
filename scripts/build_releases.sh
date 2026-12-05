@@ -3,7 +3,7 @@ set -euo pipefail
 
 APP_NAME="Fruit Focus"
 PKG_NAME="fruit-focus"
-BINARY_NAME="pomodoro_tomate"
+BINARY_NAME="fruit_focus"
 RAW_VERSION="${GITHUB_REF_NAME:-1.0.0}"
 VERSION="${RAW_VERSION#v}"
 # Strip build metadata (+1) if reading from pubspec-style version
