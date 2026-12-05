@@ -121,24 +121,30 @@ class _LandingPageState extends State<LandingPage> {
           SingleChildScrollView(
             child: Center(
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 960),
+                constraints: BoxConstraints(
+                  maxWidth: 1020,
+                  minHeight: MediaQuery.sizeOf(context).height,
+                ),
                 child: Container(
                   decoration: BoxDecoration(
                     color: columnSurface,
                     border: Border.symmetric(
-                      vertical: BorderSide(color: t.border, width: 1),
+                      vertical: BorderSide(
+                        color: _isDarkMode
+                            ? Colors.white10
+                            : const Color(0xFFE8E2D9),
+                        width: 1,
+                      ),
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black
-                            .withValues(alpha: _isDarkMode ? 0.35 : 0.06),
-                        blurRadius: 32,
-                        offset: const Offset(0, 8),
+                        color: Colors.black.withValues(alpha: 0.06),
+                        blurRadius: 24,
                       ),
                     ],
                   ),
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 28,
+                    horizontal: 32,
                     vertical: 24,
                   ),
                   child: Column(
