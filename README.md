@@ -24,6 +24,41 @@ Um timer **Pomodoro** desktop para **Linux**, minimalista e 100% offline, com wi
 
 ---
 
+## 📦 Instalação pelo Terminal (Linux)
+
+Baixe o pacote desejado na aba **Releases** do repositório e instale conforme o formato:
+
+### 1. Debian / Ubuntu / Mint (`.deb`)
+```bash
+sudo apt install ./fruit-focus_*_amd64.deb
+# Execute pelo menu de aplicativos ou pelo terminal:
+fruit-focus
+```
+Para desinstalar:
+```bash
+sudo apt remove fruit-focus
+```
+
+### 2. AppImage (qualquer distro Linux)
+```bash
+chmod +x Fruit_Focus-*-x86_64.AppImage
+./Fruit_Focus-*-x86_64.AppImage
+```
+
+### 3. Arquivo compactado (`.tar.gz`)
+```bash
+tar -xzf fruit-focus-*-linux-x64.tar.gz
+cd fruit-focus-*
+./pomodoro_tomate
+```
+
+### Dependências opcionais para notificações e som
+```bash
+sudo apt install libnotify-bin pulseaudio-utils
+```
+
+---
+
 ## 🚀 Como executar localmente
 
 ### Pré-requisitos
