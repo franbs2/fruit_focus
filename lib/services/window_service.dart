@@ -41,6 +41,8 @@ class WindowService with WindowListener {
       _isProgrammaticMove = true;
       await windowManager.setAsFrameless();
       await windowManager.setBackgroundColor(Colors.transparent);
+      await windowManager.setHasShadow(false);
+      await windowManager.setAlwaysOnTop(true);
       await windowManager.setMinimumSize(normalSize);
       await windowManager.setMaximumSize(normalSize);
       await windowManager.setSize(normalSize);
@@ -53,10 +55,17 @@ class WindowService with WindowListener {
       // Allow X11/GTK compositor to apply transparent geometry before showing.
       await Future<void>.delayed(const Duration(milliseconds: 50));
       await windowManager.show();
+      // Re-apply after show() because X11/Cinnamon may ignore keep-above pre-map.
+      await windowManager.setAlwaysOnTop(true);
       await windowManager.focus();
       _isProgrammaticMove = false;
       windowManager.addListener(this);
     });
+  }
+
+  @override
+  void onWindowBlur() {
+    unawaited(windowManager.setAlwaysOnTop(true));
   }
 
   @override
@@ -82,16 +91,15 @@ class WindowService with WindowListener {
     await windowManager.setMinimumSize(floatingSize);
     await windowManager.setMaximumSize(floatingSize);
     await windowManager.setSize(floatingSize);
-    await windowManager.setAlwaysOnTop(true);
     await windowManager.setHasShadow(false);
+    await windowManager.setAlwaysOnTop(true);
     _isProgrammaticMove = false;
   }
 
   Future<void> resizeToNormalMode() async {
     _isProgrammaticMove = true;
     final savedPosition = await _statsService.loadWindowPosition();
-    await windowManager.setAlwaysOnTop(false);
-    await windowManager.setHasShadow(true);
+    await windowManager.setHasShadow(false);
     await windowManager.setBackgroundColor(Colors.transparent);
     await windowManager.setMinimumSize(normalSize);
     await windowManager.setMaximumSize(normalSize);
@@ -101,6 +109,7 @@ class WindowService with WindowListener {
     } else {
       await windowManager.center();
     }
+    await windowManager.setAlwaysOnTop(true);
     _isProgrammaticMove = false;
   }
 

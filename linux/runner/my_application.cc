@@ -1,5 +1,6 @@
 #include "my_application.h"
 
+#include <cairo.h>
 #include <flutter_linux/flutter_linux.h>
 #include <limits.h>
 #include <unistd.h>
@@ -13,6 +14,28 @@ struct _MyApplication {
 
 G_DEFINE_TYPE(MyApplication, my_application, GTK_TYPE_APPLICATION)
 
+// Clear the window Cairo buffer with true alpha=0 before drawing child widgets
+// so previous frames or background cutouts never linger during drags on X11.
+static gboolean on_window_draw(GtkWidget* widget,
+                               cairo_t* cr,
+                               gpointer user_data) {
+  cairo_save(cr);
+  cairo_set_operator(cr, CAIRO_OPERATOR_SOURCE);
+  cairo_set_source_rgba(cr, 0.0, 0.0, 0.0, 0.0);
+  cairo_paint(cr);
+  cairo_restore(cr);
+  return FALSE;
+}
+
+// Reassert keep-above when the window is mapped or loses focus so browsers
+// and maximized windows on X11/Cinnamon/GNOME never cover the widget.
+static gboolean on_window_keep_above_event(GtkWidget* widget,
+                                           GdkEvent* event,
+                                           gpointer user_data) {
+  gtk_window_set_keep_above(GTK_WINDOW(widget), TRUE);
+  return FALSE;
+}
+
 // Implements GApplication::activate.
 static void my_application_activate(GApplication* application) {
   MyApplication* self = MY_APPLICATION(application);
@@ -22,12 +45,13 @@ static void my_application_activate(GApplication* application) {
 
   // Enable RGBA visual on the GtkWindow so the Linux compositor supports
   // true transparency without solid black borders or shadows.
+  gtk_widget_set_app_paintable(GTK_WIDGET(window), TRUE);
   GdkScreen* screen = gtk_window_get_screen(window);
   GdkVisual* visual = gdk_screen_get_rgba_visual(screen);
-  if (visual != nullptr) {
+  if (visual != nullptr && gdk_screen_is_composited(screen)) {
     gtk_widget_set_visual(GTK_WIDGET(window), visual);
   }
-  gtk_widget_set_app_paintable(GTK_WIDGET(window), TRUE);
+  g_signal_connect(window, "draw", G_CALLBACK(on_window_draw), nullptr);
 
   gtk_window_set_default_size(window, 460, 520);
 
@@ -42,6 +66,13 @@ static void my_application_activate(GApplication* application) {
 
   gtk_window_set_title(window, "Fruit Focus");
   gtk_window_set_default_icon_name("fruit-focus");
+  gtk_window_set_keep_above(window, TRUE);
+  gtk_widget_add_events(GTK_WIDGET(window),
+                        GDK_FOCUS_CHANGE_MASK | GDK_STRUCTURE_MASK);
+  g_signal_connect(window, "map-event",
+                   G_CALLBACK(on_window_keep_above_event), nullptr);
+  g_signal_connect(window, "focus-out-event",
+                   G_CALLBACK(on_window_keep_above_event), nullptr);
 
   // Load bundled PNG icon directly as a reliable taskbar fallback across DEs.
   char exe_path[PATH_MAX];
